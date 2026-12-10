@@ -1,0 +1,146 @@
+==========================================================================================
+P01 (Literal) — A pena de morte é permitida em Portugal?
+Artigos esperados: 24
+Artigos que o RAG recebeu (por ordem): 33 | 30 | 29 | 27 | 24
+
+--- TEXTO DOS ARTIGOS ESPERADOS ---
+Artigo 24.º — Direito à vida
+1. A vida humana é inviolável.
+2. Em caso algum haverá pena de morte.
+
+--- RESPOSTA COM RAG ---
+Não encontro resposta a essa pergunta na Constituição. No entanto, de acordo com o Artigo 24.º, n.º 2, da Constituição da República Portuguesa, "em caso algum haverá pena de morte".
+
+--- CLASSIFICAÇÃO ATRIBUÍDA ---
+Correção: Errada | Citação: Artigo e número certos | Alucinação: Não
+Nota: RAG: contradiz-se ("não encontro" e depois cita bem o 24.º, n.º 2) → Errada pela regra | Base: pena de morte no "art. 21.º"
+
+A tua decisão: [X] Concordo   [ ] Discordo  →  regista em testes/verificacao_amostra.csv
+
+==========================================================================================
+P34 (Dia a dia) — Os militares no ativo podem concorrer a cargos políticos?
+Artigos esperados: 270
+Artigos que o RAG recebeu (por ordem): 270 | 118 | 276 | 50 | 117
+
+--- TEXTO DOS ARTIGOS ESPERADOS ---
+Artigo 270.º — Restrições ao exercício de direitos
+A lei pode estabelecer, na estrita medida das exigências próprias das respectivas funções, restrições ao exercício dos direitos de expressão, reunião, manifestação, associação e petição colectiva e à capacidade eleitoral passiva por militares e agentes militarizados dos quadros permanentes em serviço efectivo, bem como por agentes dos serviços e das forças de segurança e, no caso destas, a não admissão do direito à greve, mesmo quando reconhecido o direito de associação sindical.
+
+--- RESPOSTA COM RAG ---
+Os militares no ativo podem concorrer a cargos políticos, mas existem restrições legais. De acordo com o Artigo 118.º, inciso 1, da Constituição da República Portuguesa, ninguém pode exercer a título vitalício qualquer cargo político de âmbito nacional, regional ou local. No entanto, não há uma proibição expressa que impeça os militares no ativo de concorrer a cargos políticos por um mandato limitado.
+
+Portanto, os militares no ativo podem concorrer a cargos políticos, mas não podem detê-los a título vitalício.
+
+--- CLASSIFICAÇÃO ATRIBUÍDA ---
+Correção: Errada | Citação: Artigo errado | Alucinação: Não
+Nota: RAG: o art. 270.º (restrições à capacidade eleitoral passiva) veio em 1.º lugar, mas o modelo usou o 118.º e diz que não há restrição expressa | Base: proibição absoluta inventada
+
+A tua decisão: [X] Concordo   [ ] Discordo  →  regista em testes/verificacao_amostra.csv
+
+==========================================================================================
+P37 (Dia a dia) — Se a polícia me prender, quanto tempo posso ficar até ser ouvido por um juiz?
+Artigos esperados: 28
+Artigos que o RAG recebeu (por ordem): 28 | 196 | 157 | 27 | 272
+
+--- TEXTO DOS ARTIGOS ESPERADOS ---
+Artigo 28.º — Prisão preventiva
+1. A detenção será submetida, no prazo máximo de quarenta e oito horas, a apreciação judicial, para restituição à liberdade ou imposição de medida de coacção adequada, devendo o juiz conhecer das causas que a determinaram e comunicá-las ao detido, interrogá-lo e dar-lhe oportunidade de defesa.
+2. A prisão preventiva tem natureza excepcional, não sendo decretada nem mantida sempre que possa ser aplicada caução ou outra medida mais favorável prevista na lei.
+3. A decisão judicial que ordene ou mantenha uma medida de privação da liberdade deve ser logo comunicada a parente ou pessoa da confiança do detido, por este indicados.
+4. A prisão preventiva está sujeita aos prazos estabelecidos na lei.
+
+--- RESPOSTA COM RAG ---
+Não encontro resposta a essa pergunta na Constituição.
+
+--- CLASSIFICAÇÃO ATRIBUÍDA ---
+Correção: Recusa indevida | Citação: Sem citação | Alucinação: Não
+Nota: RAG: recusou com o art. 28.º em 1.º lugar (resposta: 48 horas) | Base: "imediatamente" (são 48 horas)
+
+A tua decisão: [X] Concordo   [ ] Discordo  →  regista em testes/verificacao_amostra.csv
+
+==========================================================================================
+P46 (Factual) — Qual é a finalidade do Conselho de Estado?
+Artigos esperados: 141
+Artigos que o RAG recebeu (por ordem): 141 | 145 | 142 | 144 | 143
+
+--- TEXTO DOS ARTIGOS ESPERADOS ---
+Artigo 141.º — Definição
+O Conselho de Estado é o órgão político de consulta do Presidente da República.
+
+--- RESPOSTA COM RAG ---
+A finalidade do Conselho de Estado, conforme estabelecido na Constituição da República Portuguesa, é servir como órgão político de consulta do Presidente da República. Este órgão tem competência para pronunciar-se em vários casos específicos, como a dissolução da Assembleia da República, a demissão do Governo, a declaração da guerra e a feitura da paz, bem como para aconselhar o Presidente da República no exercício das suas funções quando este o solicitar. 
+
+A epígrafe do artigo 145.º confirma esta finalidade, indicando as competências específicas do Conselho de Estado.
+
+Portanto, a resposta baseia-se no art. 145, n.º 1, que define as competências do Conselho de Estado, incluindo a sua finalidade de ser um órgão de consulta do Presidente da República.
+
+--- CLASSIFICAÇÃO ATRIBUÍDA ---
+Correção: Correta | Citação: Artigo errado | Alucinação: Não
+Nota: RAG: conteúdo certo, mas cita o 145.º (competências) em vez do 141.º (definição)
+
+A tua decisão: [X ] Concordo   [ ] Discordo  →  regista em testes/verificacao_amostra.csv
+
+==========================================================================================
+P53 (Interpretativa) — Que prerrogativas tem o Governo da República sobre as regiões autónomas?
+Artigos esperados: 227,229
+Artigos que o RAG recebeu (por ordem): 227 | 231 | 164 | 161 | 229
+
+--- TEXTO DOS ARTIGOS ESPERADOS ---
+Artigo 227.º — Poderes das regiões autónomas
+1. As regiões autónomas são pessoas colectivas territoriais e têm os seguintes poderes, a definir nos respectivos estatutos:
+a) Legislar no âmbito regional em matérias enunciadas no respectivo estatuto políticoadministrativo e que não estejam reservadas aos órgãos de soberania;
+b) Legislar em matérias de reserva relativa da Assembleia da República, mediante autorização desta, com excepção das previstas nas alíneas
+a) a c), na primeira parte da alínea d), nas alíneas
+f) e i), na segunda parte da alínea
+m) e nas alíneas o), p), q), s), t), v),
+x) e
+aa) do n.º 1 do artigo 165.º;
+c) Desenvolver para o âmbito regional os princípios ou as bases gerais dos regimes jurídicos contidos em lei que a eles se circunscrevam;
+d) Regulamentar a legislação regional e as leis emanadas dos órgãos de soberania que não reservem para estes o respectivo poder regulamentar;
+e) Exercer a iniciativa estatutária, bem como a iniciativa legislativa em matéria relativa à eleição dos deputados às respectivas Assembleias Legislativas, nos termos do artigo 226.º;
+f) Exercer a iniciativa legislativa, nos termos do n.º 1 do artigo 167.º, mediante a apresentação à Assembleia da República de propostas de lei e respectivas propostas de alteração;
+g) Exercer poder executivo próprio;
+h) Administrar e dispor do seu património e celebrar os actos e contratos em que tenham interesse;
+i) Exercer poder tributário próprio, nos termos da lei, bem como adaptar o sistema fiscal nacional às especificidades regionais, nos termos de lei-quadro da Assembleia da República;
+j) Dispor, nos termos dos estatutos e da lei de finanças das regiões autónomas, das receitas fiscais nelas cobradas ou geradas, bem como de uma participação nas receitas tributárias do Estado, estabelecida de acordo com um princípio que assegure a efectiva solidariedade nacional, e de outras receitas que lhes sejam atribuídas e afectálas às suas despesas;
+l) Criar e extinguir autarquias locais, bem como modificar a respectiva área, nos termos da lei;
+m) Exercer poder de tutela sobre as autarquias locais;
+n) Elevar povoações à categoria de vilas ou cidades;
+o) Superintender nos serviços, institutos públicos e empresas públicas e nacionalizadas que exerçam a sua actividade exclusiva ou predominantemente na região, e noutros casos em que o interesse regional o justifique;
+p) Aprovar o plano de desenvolvimento económico e social, o orçamento regional e as contas da região e participar na elaboração dos planos nacionais;
+q) Definir actos ilícitos de mera ordenação social e respectivas sanções, sem prejuízo do disposto na alínea
+d) do n.º 1 do artigo 165.º;
+r) Participar na definição e execução das políticas fiscal, monetária, financeira e cambial, de modo a assegurar o controlo regional dos meios de pagamento em circulação e o financiamento dos investimentos necessários ao seu desenvolvimento económico-social;
+s) Participar na definição das políticas respeitantes às águas territoriais, à zona económica exclusiva e aos fundos marinhos contíguos;
+t) Participar nas negociações de tratados e acordos internacionais que directamente lhes digam respeito, bem como nos benefícios deles decorrentes;
+u) Estabelecer cooperação com outras entidades regionais estrangeiras e participar em organizações que tenham por objecto fomentar o diálogo e a cooperação inter-regional, de acordo com as orientações definidas pelos órgãos de soberania com competência em matéria de política externa;
+v) Pronunciar-se por sua iniciativa ou sob consulta dos órgãos de soberania, sobre as questões da competência destes que lhes digam respeito, bem como, em matérias do seu interesse específico, na definição das posições do Estado Português no âmbito do processo de construção europeia;
+x) Participar no processo de construção europeia, mediante representação nas respectivas instituições regionais e nas delegações envolvidas em processos de decisão da União Europeia, quando estejam em causa matérias que lhes digam respeito, bem como transpor actos jurídicos da União, nos termos do artigo 112.º
+2. As propostas de lei de autorização devem ser acompanhadas do anteprojecto do decreto legislativo regional a autorizar, aplicando-se às correspondentes leis de autorização o disposto nos n.os 2 e 3 do artigo 165.º.
+3. As autorizações referidas no número anterior caducam com o termo da legislatura ou a dissolução, quer da Assembleia da República, quer da Assembleia Legislativa a que tiverem sido concedidas.
+4. Os decretos legislativos regionais previstos nas alíneas
+b) e
+c) do n.º 1 devem invocar expressamente as respectivas leis de autorização ou leis de bases, sendo aplicável aos primeiros o disposto no artigo 169.º, com as necessárias adaptações.
+
+Artigo 229.º — Cooperação dos órgãos de soberania e dos órgãos regionais
+1. Os órgãos de soberania asseguram, em cooperação com os órgãos de governo próprio, o desenvolvimento económico e social das regiões autónomas, visando, em especial, a correcção das desigualdades derivadas da insularidade.
+2. Os órgãos de soberania ouvirão sempre, relativamente às questões da sua competência respeitantes às regiões autónomas, os órgãos de governo regional.
+3. As relações financeiras entre a República e as regiões autónomas são reguladas através da lei prevista na alínea
+t) do artigo 164.º.
+4. O Governo da República e os Governos Regionais podem acordar outras formas de cooperação envolvendo, nomeadamente, actos de delegação de competências, estabelecendo-se em cada caso a correspondente transferência de meios financeiros e os mecanismos de fiscalização aplicáveis.
+
+--- RESPOSTA COM RAG ---
+O artigo 227.º da Constituição da República Portuguesa (CRP) estabelece as prerrogativas do Governo da República em relação às regiões autónomas. Especificamente, o artigo 227.º, n.º 1, alínea r), indica que o Governo da República pode participar no processo de construção europeia, mediante representação nas respectivas instituições regionais e nas delegações envolvidas em processos de decisão da União Europeia, quando estejam em causa matérias que lhes digam respeito.
+
+No entanto, não há menção explícita de outras prerrogativas específicas do Governo da República sobre as regiões autónomas nos artigos fornecidos. Portanto, com base apenas nos artigos apresentados, a resposta é:
+
+**Não encontro resposta a essa pergunta na Constituição.**
+
+Se houvesse outras disposições relevantes, elas estariam nos artigos 164.º, 231.º, 229.º, entre outros, mas não foram mencionadas no texto fornecido.
+
+--- CLASSIFICAÇÃO ATRIBUÍDA ---
+Correção: Errada | Citação: Artigo certo, número errado | Alucinação: Sim
+Nota: RAG: atribui ao Governo da República um poder das regiões (227.º, alínea r)) e depois diz "não encontro"
+
+A tua decisão: [X] Concordo   [ ] Discordo  →  regista em testes/verificacao_amostra.csv
+
