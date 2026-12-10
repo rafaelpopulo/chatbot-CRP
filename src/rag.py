@@ -1,9 +1,10 @@
 """
-Passos 10 a 13 — Pipeline RAG: recuperação, prompt, geração e interface de linha de comandos.
+Passos 10 a 13 (e passo 7 da 3.ª fase) — Pipeline RAG: recuperação, prompt, geração e interface de linha de comandos.
 
 Uso (a partir da raiz do projeto):
-  python src/rag.py              -> conversa com RAG (coleção por artigo)
-  python src/rag.py --fixos      -> conversa com RAG (coleção de tamanho fixo)
+  python src/rag.py              -> conversa com RAG (pesquisa vetorial, coleção por artigo)
+  python src/rag.py --hibrido    -> conversa com RAG (pesquisa híbrida: vetorial + BM25)
+  python src/rag.py --fixos      -> usa a coleção de tamanho fixo (combina com --hibrido)
   python src/rag.py --sem-rag    -> baseline: o LLM responde sem contexto
 """
 import sys
@@ -12,10 +13,14 @@ import time
 import chromadb
 import ollama
 
+from bm25 import pesquisar_bm25
+
 PASTA_DB = "db"
 MODELO_EMB = "bge-m3"
 MODELO_LLM = "llama3.1:8b"
 K = 5
+RRF_K = 60          # constante do Reciprocal Rank Fusion (Cormack et al., 2009)
+CANDIDATOS = 20     # quantos resultados cada método entrega à fusão
 
 SISTEMA_RAG = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
 Regras:
@@ -36,12 +41,26 @@ def embed(texto):
 
 
 def recuperar(pergunta, colecao="crp_artigos", k=K):
-    """Passo 10: devolve os k chunks mais semelhantes à pergunta."""
+    """Passo 10: devolve os k chunks mais semelhantes à pergunta (pesquisa vetorial)."""
     r = _client.get_collection(colecao).query(query_embeddings=embed(pergunta), n_results=k)
     resultados = []
     for texto, meta, dist in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
         resultados.append({"texto": texto, "artigos": meta["artigos"], "distancia": dist})
     return resultados
+
+
+def recuperar_hibrido(pergunta, colecao="crp_artigos", k=K):
+    """Passo 7 (3.ª fase): combina a pesquisa vetorial e o BM25 com Reciprocal Rank Fusion."""
+    listas = [recuperar(pergunta, colecao, CANDIDATOS),
+              pesquisar_bm25(pergunta, colecao, CANDIDATOS)]
+    pontos, chunks = {}, {}
+    for lista in listas:
+        for posicao, c in enumerate(lista, start=1):
+            chave = c["texto"]  # o texto identifica o chunk nas duas listas
+            pontos[chave] = pontos.get(chave, 0) + 1 / (RRF_K + posicao)
+            chunks[chave] = c
+    melhores = sorted(pontos, key=pontos.get, reverse=True)[:k]
+    return [{"texto": t, "artigos": chunks[t]["artigos"], "pontuacao": pontos[t]} for t in melhores]
 
 
 def construir_prompt(pergunta, chunks):
@@ -70,18 +89,22 @@ def gerar(sistema, mensagem, stream=False):
     return texto
 
 
-def responder(pergunta, colecao="crp_artigos", k=K, usar_rag=True, stream=False):
+def responder(pergunta, colecao="crp_artigos", k=K, usar_rag=True, stream=False, hibrido=False):
     """Pipeline completo. Devolve (resposta, chunks usados). Na baseline não há chunks."""
     if not usar_rag:
         return gerar(SISTEMA_BASELINE, pergunta, stream), []
-    chunks = recuperar(pergunta, colecao, k)
+    chunks = recuperar_hibrido(pergunta, colecao, k) if hibrido else recuperar(pergunta, colecao, k)
     return gerar(SISTEMA_RAG, construir_prompt(pergunta, chunks), stream), chunks
 
 
 if __name__ == "__main__":  # Passo 13: interface de linha de comandos
     colecao = "crp_fixos" if "--fixos" in sys.argv else "crp_artigos"
     usar_rag = "--sem-rag" not in sys.argv
-    modo = f"RAG ({colecao})" if usar_rag else "sem RAG (baseline)"
+    hibrido = "--hibrido" in sys.argv
+    if not usar_rag:
+        modo = "sem RAG (baseline)"
+    else:
+        modo = f"RAG {'híbrido' if hibrido else 'vetorial'} ({colecao})"
     print(f"Chatbot da CRP — modo: {modo}. Escreve 'sair' para terminar.\n")
 
     while True:
@@ -92,8 +115,9 @@ if __name__ == "__main__":  # Passo 13: interface de linha de comandos
             continue
         t0 = time.time()
         print("\nResposta: ", end="")
-        _, chunks = responder(pergunta, colecao, usar_rag=usar_rag, stream=True)
+        _, chunks = responder(pergunta, colecao, usar_rag=usar_rag, stream=True, hibrido=hibrido)
         if chunks:
+            # distância (vetorial: menor é melhor) ou pontuação RRF (híbrida: maior é melhor)
             print("Artigos recuperados:",
-                  "; ".join(f"{c['artigos']} ({c['distancia']:.2f})" for c in chunks))
+                  "; ".join(f"{c['artigos']} ({c.get('distancia', c.get('pontuacao')):.3f})" for c in chunks))
         print(f"[{time.time() - t0:.0f} s]\n")
