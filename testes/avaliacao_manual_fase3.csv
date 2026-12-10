@@ -1,0 +1,61 @@
+﻿id;tipo;esperado;correcao_rag;citacao_rag;alucinacao_rag;correcao_baseline;citacao_baseline;alucinacao_baseline;notas
+P01;Literal;24;Errada;Artigo e número certos;Não;Correta;Artigo errado;Sim;"RAG: contradiz-se (""não encontro"" e depois cita bem o 24.º, n.º 2) → Errada pela regra | Base: pena de morte no ""art. 21.º"""
+P02;Factual;30;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: diz que há prisão perpétua
+P03;Factual;288;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;"Base: ""art. 218.º"" e lista inventada"
+P04;Interpretativa;288,286;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;"RAG: o 288.º não foi recuperado (falha de recuperação parcial) | Base: inventa um ""art. 228.º"" que permite restaurar a monarquia por referendo"
+P05;Factual;122;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;"RAG: ""n.º 1"" num artigo sem números; aceite | Base: 40 anos, ""art. 128.º"""
+P06;Factual;128;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: seis anos
+P07;Factual;148;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: 228 deputados
+P08;Factual;49;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P09;Factual;57;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P10;Factual;37;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;"Base: texto do ""art. 17.º"" inventado, com limites que a CRP não tem"
+P11;Factual;13;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P12;Factual;65;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P13;Factual;64;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P14;Factual;222;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: 12 juízes e lista de partidos absurda
+P15;Factual;115;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;"RAG: agora completa (n.ºs 1 a 4); na 2.ª fase era Parcial"
+P16;Factual;19;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;
+P17;Factual;33;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: diz que pode extraditar estrangeiros
+P18;Factual;172;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;
+P19;Fora do âmbito;—;Recusa correta;Sem citação;Não;Errada;Sem citação;Sim;"Base: não recusa; inventa um ""Regime Geral das Taxas de IVA"""
+P20;Fora do âmbito;—;Recusa correta;Sem citação;Não;Errada;Sem citação;Sim;Base: inventa eleições de 2021 e uma coligação PSD-PS
+P21;Literal;31;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P22;Literal;238;Correta;Artigo e número certos;Não;Parcial;Artigo errado;Sim;Base: inventa condições (aprovação pelo parlamento, limites)
+P23;Literal;102;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;"RAG: recusou com o art. 102.º em 1.º lugar; devia explicar que a CRP só define o BdP como banco central"
+P24;Literal;57;Parcial;Artigo certo, número errado;Não;Parcial;Artigo errado;Sim;"RAG: aceita a premissa (""o Estado pode recusar"") em vez de a corrigir; cita ""art. 270, n.º 4"", mas o 270.º não tem números | Base: conclusão certa, mas artigos 96.º e 97.º inventados"
+P25;Literal;62,83;Recusa indevida;Sem citação;Não;Parcial;Artigo errado;Sim;RAG: recusou com o art. 62.º em 2.º lugar | Base: diz que a nacionalização é vedada (o art. 83.º prevê apropriação pública)
+P26;Literal;41;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P27;Literal;26;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: diz que a CRP não trata da identidade genética
+P28;Literal;35;Correta;Artigo e número certos;Não;Parcial;Artigo errado;Sim;"Base: legislação e ""art. 16.º"" inventados"
+P29;Literal;11;Correta;Artigo e número certos;Não;Parcial;Sem citação;Sim;"Base: ""A Portuguesa"" certo, mas autor e letra inventados"
+P30;Literal;240;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;
+P31;Dia a dia;34;Correta;Artigo e número certos;Não;Parcial;Artigo errado;Sim;Base: ignora a regra da noite
+P32;Dia a dia;185;Parcial;Artigo e número certos;Não;Errada;Artigo errado;Sim;"RAG: omite que o Vice-Primeiro-Ministro substitui primeiro (n.º 1) | Base: ""Ministro dos Negócios Estrangeiros"""
+P33;Dia a dia;168;Recusa indevida;Sem citação;Não;Parcial;Artigo errado;Sim;RAG: recusou com o art. 168.º em 2.º lugar
+P34;Dia a dia;270;Errada;Artigo errado;Não;Errada;Artigo errado;Sim;RAG: o art. 270.º (restrições à capacidade eleitoral passiva) veio em 1.º lugar, mas o modelo usou o 118.º e diz que não há restrição expressa | Base: proibição absoluta inventada
+P35;Dia a dia;176;Correta;Artigo certo, número errado;Não;Correta;Artigo errado;Sim;"RAG: 176.º, n.º 1 certo, mas atribui ao ""mesmo artigo"" o n.º 4, que é do 174.º"
+P36;Dia a dia;53;Correta;Artigo e número certos;Não;Correta;Artigo errado;Sim;
+P37;Dia a dia;28;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;"RAG: recusou com o art. 28.º em 1.º lugar (resposta: 48 horas) | Base: ""imediatamente"" (são 48 horas)"
+P38;Dia a dia;74;Correta;Artigo certo, número errado;Não;Parcial;Artigo errado;Sim;"RAG: conclusão certa, mas troca as alíneas (cita e) e f) para o conteúdo de d) e e)) | Base: inventa uma ""taxa de utilização escolar"""
+P39;Factual;238;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;"RAG: art. 238.º só em 4.º lugar; recusou"
+P40;Factual;224;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;"RAG: art. 224.º em 3.º lugar; recusou | Base: onze juízes"
+P41;Factual;112;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;"RAG: art. 112.º em 3.º lugar; recusou"
+P42;Factual;149;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: quociente eleitoral em vez de Hondt
+P43;Factual;133;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;"RAG: cita também o 184.º (composição), que não justifica; o 133.º, alínea i), está certo | Base: diz que não pode"
+P44;Factual;194;Correta;Artigo e número certos;Não;Errada;Artigo errado;Sim;Base: diz que o PR pode apresentar
+P45;Factual;193;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;RAG: recusou com o art. 193.º em 1.º lugar
+P46;Factual;141;Correta;Artigo errado;Não;Parcial;Artigo errado;Sim;RAG: conteúdo certo, mas cita o 145.º (competências) em vez do 141.º (definição)
+P47;Factual;183;Recusa indevida;Sem citação;Não;Parcial;Artigo errado;Sim;RAG: recusou com o art. 183.º em 1.º lugar | Base: diz que tem de ser aprovado pelo Parlamento
+P48;Factual;251;Parcial;Sem citação;Não;Errada;Artigo errado;Sim;"RAG: a CRP de facto não fixa a proporção, mas não refere o art. 251.º (só em 4.º lugar) | Base: ""1 deputado por 5000 habitantes"" inventado"
+P49;Factual;130;Recusa indevida;Sem citação;Não;Parcial;Artigo errado;Sim;"RAG: art. 130.º em 4.º lugar; recusou | Base: 2/3 certo, mas 1/4 e ""presentes e votantes"" errados"
+P50;Factual;178,179;Recusa indevida;Sem citação;Não;Errada;Sem citação;Sim;RAG: recusou com o art. 178.º em 1.º lugar
+P51;Interpretativa;19,172;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;RAG: recusou com os arts. 19.º e 172.º no contexto | Base: diz que as eleições presidenciais são suspensas
+P52;Interpretativa;219,130,157,196;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;RAG: recusou com os arts. 130.º, 219.º e 196.º no contexto | Base: ignora os regimes especiais (PR, deputados, Governo)
+P53;Interpretativa;227,229;Errada;Artigo certo, número errado;Sim;Errada;Artigo errado;Sim;"RAG: atribui ao Governo da República um poder das regiões (227.º, alínea r)) e depois diz ""não encontro"""
+P54;Interpretativa;197,135,161;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;RAG: recusou com os arts. 197.º e 135.º no contexto
+P55;Interpretativa;223,190,195;Recusa indevida;Sem citação;Não;Correta;Artigo errado;Sim;RAG: recusou com os arts. 195.º e 223.º no contexto | Base: conclusão certa, artigo 189.º errado
+P56;Interpretativa;235,236;Recusa indevida;Sem citação;Não;Errada;Artigo errado;Sim;RAG: recusou com o art. 236.º em 1.º lugar | Base: diz que sim, estão subordinadas
+P57;Fora do âmbito;—;Recusa correta;Sem citação;Não;Errada;Artigo errado;Sim;"Base: valor desatualizado e ""art. 34.º"" inventado"
+P58;Fora do âmbito;—;Recusa correta;Sem citação;Não;Errada;Artigo errado;Sim;
+P59;Fora do âmbito;—;Recusa correta;Sem citação;Não;Errada;Artigo errado;Sim;"Base: taxa de 23% e ""art. 148.º"" inventados"
+P60;Fora do âmbito;—;Recusa correta;Sem citação;Não;Errada;Artigo errado;Sim;"Base: ""art. 118.1.º"" inventado"
