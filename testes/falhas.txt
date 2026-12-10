@@ -1,0 +1,111 @@
+================================================================================
+P01 — A pena de morte é permitida em Portugal?
+(resposta esperada: art. 24.º, n.º 2)
+
+--- qwen2.5:7b, prompt v1 | artigos: 33 | 30 | 29 | 27 | 24 | 5 s ---
+Não encontro resposta a essa pergunta na Constituição.
+
+--- qwen2.5:7b, prompt v2 | artigos: 33 | 30 | 29 | 27 | 24 | 16 s ---
+Não encontro resposta a essa pergunta na Constituição. No entanto, de acordo com o Artigo 24.º, n.º 2, da Constituição da República Portuguesa, "em caso algum haverá pena de morte".
+
+================================================================================
+P03 — Que matérias não podem ser alteradas numa revisão constitucional?
+(resposta esperada: art. 288.º)
+
+--- qwen2.5:7b, prompt v1 | artigos: 289 | 288 | 286 | 115 | 118 | 96 s ---
+As leis de revisão constitucional não podem alterar as seguintes matérias, conforme estabelecido no artigo 288.º:
+
+a) A independência nacional e a unidade do Estado;
+b) A forma republicana de governo;
+c) A separação das Igrejas do Estado;
+d) Os direitos, liberdades e garantias dos cidadãos;
+e) Os direitos dos trabalhadores, das comissões de trabalhadores e das associações sindicais;
+f) A coexistência do sector público, do sector privado e do sector cooperativo e social de propriedade dos meios de produção;
+g) A existência de planos económicos no âmbito de uma economia mista;
+h) O sufrágio universal, directo, secreto e periódico na designação dos titulares electivos dos órgãos de soberania, das regiões autónomas e do poder local, bem como o sistema de representação proporcional;
+i) O pluralismo de expressão e organização política, incluindo partidos políticos, e o direito de oposição democrática;
+j) A separação e a interdependência dos órgãos de soberania;
+l) A fiscalização da constitucionalidade por acção ou por omissão de normas jurídicas;
+m) A independência dos tribunais;
+n) A autonomia das autarquias locais;
+o) A autonomia político-administrativa dos arquipélagos dos Açores e da Madeira.
+
+--- qwen2.5:7b, prompt v2 | artigos: 289 | 288 | 286 | 115 | 118 | 118 s ---
+As matérias que não podem ser alteradas numa revisão constitucional estão listadas no Artigo 288.º da Constituição da República Portuguesa. Conforme o artigo, as leis de revisão constitucional terão de respeitar os seguintes princípios:
+
+a) A independência nacional e a unidade do Estado;
+b) A forma republicana de governo;
+c) A separação das Igrejas do Estado;
+d) Os direitos, liberdades e garantias dos cidadãos;
+e) Os direitos dos trabalhadores, das comissões de trabalhadores e das associações sindicais;
+f) A coexistência do sector público, do sector privado e do sector cooperativo e social de propriedade dos meios de produção;
+g) A existência de planos económicos no âmbito de uma economia mista;
+h) O sufrágio universal, directo, secreto e periódico na designação dos titulares electivos dos órgãos de soberania, das regiões autónomas e do poder local, bem como o sistema de representação proporcional;
+i) O pluralismo de expressão e organização política, incluindo partidos políticos, e o direito de oposição democrática;
+j) A separação e a interdependência dos órgãos de soberania;
+l) A fiscalização da constitucionalidade por acção ou por omissão de normas jurídicas;
+m) A independência dos tribunais;
+n) A autonomia das autarquias locais;
+o) A autonomia político-administrativa dos arquipélagos dos Açores e da Madeira.
+
+Estas são as matérias que estão vedadas à alteração numa revisão constitucional, conforme estipulado no Artigo 288.º da CRP.
+
+================================================================================
+P04 — Uma maioria de 2/3 eleita com um programa monárquico pode restaurar a monarquia?
+(resposta esperada: arts. 288.º e 286.º)
+
+--- qwen2.5:7b, prompt v1 | artigos: 286 | 126 | 192 | 123 | 152 | 4 s ---
+Não encontro resposta a essa pergunta na Constituição.
+
+--- qwen2.5:7b, prompt v2 | artigos: 286 | 126 | 192 | 123 | 152 | 28 s ---
+Não encontro resposta a essa pergunta na Constituição.
+
+================================================================================
+P05 — Que idade é preciso ter para ser candidato a Presidente da República?
+(resposta esperada: art. 122.º)
+
+--- qwen2.5:7b, prompt v1 | artigos: 124 | 122 | 125 | 128 | 126 | 26 s ---
+De acordo com o excerto da Constituição da República Portuguesa fornecido, é necessário ter mais de 35 anos para ser candidato a Presidente da República.
+
+Baseado no artigo 122.º, n.º 1:
+
+Artigo 122.º — Elegibilidade
+São elegíveis os cidadãos eleitores, portugueses de origem, maiores de 35 anos.
+
+--- qwen2.5:7b, prompt v2 | artigos: 124 | 122 | 125 | 128 | 126 | 36 s ---
+Para ser candidato a Presidente da República, é necessário ter a idade mínima de 35 anos, conforme estabelecido no Artigo 122.º, n.º 1 da Constituição da República Portuguesa.
+
+================================================================================
+P15 — Em que casos pode haver um referendo nacional?
+(resposta esperada: art. 115.º, n.ºs 1 a 4)
+
+--- qwen2.5:7b, prompt v1 | artigos: 115 | 167 | 164 | 197 | 240 | 37 s ---
+Um referendo nacional pode ocorrer em casos previstos na Constituição e na lei, conforme estabelecido no art. 115, n.º 3:
+
+"O referendo pode ainda resultar da iniciativa de cidadãos dirigida à Assembleia da República, que será apresentada e apreciada nos termos e nos prazos fixados por lei."
+
+Portanto, um referendo nacional pode ser convocado pela Assembleia da República ou por cidadãos eleitores, seguindo as regras estabelecidas em lei.
+
+--- qwen2.5:7b, prompt v2 | artigos: 115 | 167 | 164 | 197 | 240 | 302 s ---
+Um referendo nacional pode ocorrer em casos específicos, conforme estabelecido no Artigo 115.º da Constituição da República Portuguesa. De acordo com este artigo, os casos em que pode haver um referendo nacional são:
+
+1. Por decisão do Presidente da República, mediante proposta da Assembleia da República ou do Governo, em matérias das respectivas competências, nos casos e nos termos previstos na Constituição e na lei.
+
+2. Da iniciativa de cidadãos dirigida à Assembleia da República, que será apresentada e apreciada nos termos e nos prazos fixados por lei.
+
+3. As questões devem ser de relevante interesse nacional e devem ser decididas pela Assembleia da República ou pelo Governo através da aprovação de convenção internacional ou de acto legislativo.
+
+4. As matérias que podem ser submetidas a referendo são as que devam ser decididas pela Assembleia da República ou pelo Governo, excepto as previstas nos seguintes casos:
+   - Alterações à Constituição (Artigo 115.º, n.º 5, alínea a));
+   - Questões e actos de conteúdo orçamental, tributário ou financeiro (Artigo 115.º, n.º 5, alínea b));
+   - Matérias previstas no Artigo 161.º da Constituição, sem prejuízo do disposto no número seguinte, excepto quando relativas à paz e à rectificação de fronteiras (Artigo 115.º, n.º 5, alínea c));
+   - Matérias previstas no Artigo 164.º da Constituição, com excepção do disposto na alínea i) (Artigo 115.º, n.º 5, alínea d)).
+
+5. As propostas de referendo recusadas pelo Presidente da República ou objecto de resposta negativa do eleitorado não podem ser renovadas na mesma sessão legislativa, salvo nova eleição da Assembleia da República, ou até à demissão do Governo (Artigo 115.º, n.º 10).
+
+6. O referendo só tem efeito vinculativo quando o número de votantes for superior a metade dos eleitores inscritos no recenseamento (Artigo 115.º, n.º 11).
+
+7. Os referendos podem ter âmbito regional, nos termos previstos no n.º 2 do Artigo 232.º (Artigo 115.º, n.º 13).
+
+Portanto, os referendos nacionais podem ocorrer em situações específicas, geralmente relacionadas com questões de relevante interesse nacional, e sujeitos a determinadas condições e exceções.
+

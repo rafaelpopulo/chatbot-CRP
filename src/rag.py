@@ -1,13 +1,15 @@
 """
 Pipeline RAG: recuperação, prompt, geração e interface de linha de comandos.
-(2.ª fase: passos 10 a 13; 3.ª fase: pesquisa híbrida e complementar)
+(2.ª fase: passos 10 a 13; 3.ª fase: pesquisa híbrida e complementar, prompt v2)
 
 Uso (a partir da raiz do projeto):
-  python src/rag.py                 -> conversa com RAG (pesquisa vetorial, coleção por artigo)
+  python src/rag.py                 -> conversa com RAG (pesquisa complementar, coleção por artigo)
+  python src/rag.py --vetorial      -> conversa com RAG (só pesquisa vetorial)
   python src/rag.py --hibrido       -> conversa com RAG (pesquisa híbrida: vetorial + BM25 com RRF)
   python src/rag.py --complementar  -> conversa com RAG (vetorial + 1.º resultado do BM25)
   python src/rag.py --fixos         -> usa a coleção de tamanho fixo (combina com as opções acima)
   python src/rag.py --sem-rag       -> baseline: o LLM responde sem contexto
+  python src/rag.py --modelo qwen2.5:7b  -> usa outro LLM do Ollama (por defeito: llama3.1:8b)
 """
 import sys
 import time
@@ -24,13 +26,28 @@ K = 5
 RRF_K = 60          # constante do Reciprocal Rank Fusion (Cormack et al., 2009)
 CANDIDATOS = 20     # quantos resultados cada método entrega à fusão
 
-SISTEMA_RAG = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
+# Prompt da 2.ª fase (mantido para comparação)
+SISTEMA_RAG_V1 = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
 Regras:
 1. Responde APENAS com base nos excertos da CRP que te são fornecidos.
 2. Indica sempre os artigos em que te baseias, no formato (art. N.º, n.º X).
 3. Se os excertos não tiverem a resposta, diz: "Não encontro resposta a essa pergunta na Constituição." Não inventes.
 4. Responde em português de Portugal, de forma clara e concisa.
 5. Não dês aconselhamento jurídico sobre casos concretos."""
+
+# Prompt v2 (3.ª fase): ataca as falhas da 2.ª fase — recusas com o artigo certo no contexto (P04, P05),
+# escolha do artigo errado (P03), respostas incompletas (P15) e referências a "Excerto N" (P07, P08)
+SISTEMA_RAG_V2 = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
+Recebes artigos da CRP e uma pergunta. Segue estes passos:
+1. Lê TODOS os artigos antes de responder. A resposta pode estar em qualquer um, não só no primeiro.
+2. Escolhe o artigo que trata exatamente do assunto da pergunta: confirma pela epígrafe (o título do artigo). Artigos com palavras parecidas podem tratar de assuntos diferentes.
+3. Responde de forma completa: inclui as condições, exceções, prazos e números que o artigo indica.
+4. Baseia-te APENAS nos artigos fornecidos e cita-os no formato (art. N.º, n.º X). Nunca fales em "excertos" nem na ordem em que os artigos aparecem.
+5. Se a pergunta partir de uma ideia errada, corrige-a com base no texto da CRP.
+6. Se a resposta estiver só em parte nos artigos, responde com o que lá está e diz o que falta. Só se nenhum artigo tiver informação relevante é que respondes: "Não encontro resposta a essa pergunta na Constituição."
+7. Responde em português de Portugal, de forma clara. Não dês aconselhamento jurídico sobre casos concretos."""
+
+PROMPTS = {"v1": SISTEMA_RAG_V1, "v2": SISTEMA_RAG_V2}
 
 SISTEMA_BASELINE = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
 Responde em português de Portugal, de forma clara e concisa, e indica os artigos da CRP em que te baseias."""
@@ -78,25 +95,28 @@ def recuperar_complementar(pergunta, colecao="crp_artigos", k=K):
 PESQUISAS = {"vetorial": recuperar, "hibrido": recuperar_hibrido, "complementar": recuperar_complementar}
 
 
-def construir_prompt(pergunta, chunks):
-    """Passo 11: junta os excertos recuperados e a pergunta numa só mensagem."""
-    blocos = [f"--- Excerto {i} (artigos {c['artigos']}) ---\n{c['texto']}"
-              for i, c in enumerate(chunks, start=1)]
-    contexto = "\n\n".join(blocos)
-    return f"Excertos da CRP:\n\n{contexto}\n\nPergunta: {pergunta}"
+def construir_prompt(pergunta, chunks, versao="v2"):
+    """Passo 11: junta os artigos recuperados e a pergunta numa só mensagem.
+    No v2 os blocos deixam de ser numerados ("Excerto 1"), para o modelo não repetir essa numeração."""
+    if versao == "v1":
+        blocos = [f"--- Excerto {i} (artigos {c['artigos']}) ---\n{c['texto']}"
+                  for i, c in enumerate(chunks, start=1)]
+        return "Excertos da CRP:\n\n" + "\n\n".join(blocos) + f"\n\nPergunta: {pergunta}"
+    blocos = [f"[art. {c['artigos']}]\n{c['texto']}" for c in chunks]
+    return "Artigos da CRP:\n\n" + "\n\n".join(blocos) + f"\n\nPergunta: {pergunta}"
 
 
-def gerar(sistema, mensagem, stream=False):
-    """Passo 12: envia o prompt ao Llama 3.1 8B via Ollama e devolve a resposta."""
+def gerar(sistema, mensagem, stream=False, modelo=MODELO_LLM):
+    """Passo 12: envia o prompt ao LLM (por defeito o Llama 3.1 8B) via Ollama e devolve a resposta."""
     mensagens = [{"role": "system", "content": sistema},
                  {"role": "user", "content": mensagem}]
     opcoes = {"temperature": 0.1}
 
     if not stream:
-        return ollama.chat(model=MODELO_LLM, messages=mensagens, options=opcoes)["message"]["content"]
+        return ollama.chat(model=modelo, messages=mensagens, options=opcoes)["message"]["content"]
 
     texto = ""
-    for parte in ollama.chat(model=MODELO_LLM, messages=mensagens, options=opcoes, stream=True):
+    for parte in ollama.chat(model=modelo, messages=mensagens, options=opcoes, stream=True):
         pedaco = parte["message"]["content"]
         print(pedaco, end="", flush=True)
         texto += pedaco
@@ -104,19 +124,23 @@ def gerar(sistema, mensagem, stream=False):
     return texto
 
 
-def responder(pergunta, colecao="crp_artigos", k=K, usar_rag=True, stream=False, pesquisa="vetorial"):
+def responder(pergunta, colecao="crp_artigos", k=K, usar_rag=True, stream=False,
+              pesquisa="complementar", prompt="v2", modelo=MODELO_LLM):
     """Pipeline completo. Devolve (resposta, chunks usados). Na baseline não há chunks."""
     if not usar_rag:
-        return gerar(SISTEMA_BASELINE, pergunta, stream), []
+        return gerar(SISTEMA_BASELINE, pergunta, stream, modelo), []
     chunks = PESQUISAS[pesquisa](pergunta, colecao, k)
-    return gerar(SISTEMA_RAG, construir_prompt(pergunta, chunks), stream), chunks
+    return gerar(PROMPTS[prompt], construir_prompt(pergunta, chunks, prompt), stream, modelo), chunks
 
 
 if __name__ == "__main__":  # Passo 13: interface de linha de comandos
     colecao = "crp_fixos" if "--fixos" in sys.argv else "crp_artigos"
     usar_rag = "--sem-rag" not in sys.argv
-    pesquisa = next((p for p in PESQUISAS if f"--{p}" in sys.argv), "vetorial")
-    modo = f"RAG {pesquisa} ({colecao})" if usar_rag else "sem RAG (baseline)"
+    pesquisa = next((p for p in PESQUISAS if f"--{p}" in sys.argv), "complementar")
+    prompt = "v1" if "--prompt-v1" in sys.argv else "v2"
+    modelo = sys.argv[sys.argv.index("--modelo") + 1] if "--modelo" in sys.argv else MODELO_LLM
+    modo = f"RAG {pesquisa}, prompt {prompt} ({colecao})" if usar_rag else "sem RAG (baseline)"
+    modo += f", modelo {modelo}"
     print(f"Chatbot da CRP — modo: {modo}. Escreve 'sair' para terminar.\n")
 
     while True:
@@ -127,7 +151,8 @@ if __name__ == "__main__":  # Passo 13: interface de linha de comandos
             continue
         t0 = time.time()
         print("\nResposta: ", end="")
-        _, chunks = responder(pergunta, colecao, usar_rag=usar_rag, stream=True, pesquisa=pesquisa)
+        _, chunks = responder(pergunta, colecao, usar_rag=usar_rag, stream=True, pesquisa=pesquisa,
+                              prompt=prompt, modelo=modelo)
         if chunks:
             # distância (vetorial: menor é melhor) ou pontuação (BM25/RRF: maior é melhor)
             print("Artigos recuperados:",

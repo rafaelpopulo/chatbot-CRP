@@ -9,7 +9,12 @@ Uso (a partir da raiz do projeto):
   python testes/avaliar.py --so-recuperacao          -> só a recuperação (alguns minutos)
   python testes/avaliar.py                           -> + respostas RAG (vetorial) e baseline
   python testes/avaliar.py --pesquisa complementar   -> + respostas RAG com esse método e baseline
+  python testes/avaliar.py --modelo qwen2.5:7b       -> LLM das respostas (RAG e baseline); defeito: llama3.1:8b
+  python testes/avaliar.py --prompt v1               -> prompt das respostas RAG; defeito: v2
   python testes/avaliar.py --saida testes/x.csv      -> escolher o ficheiro de saída
+
+Exemplo da avaliação completa da 3.ª fase:
+  python testes/avaliar.py --pesquisa complementar --modelo qwen2.5:7b --prompt v2 --saida testes/resultados_qwen_v2.csv
 """
 import csv
 import sys
@@ -59,10 +64,15 @@ def resumo(posicoes):
 if __name__ == "__main__":
     so_recuperacao = "--so-recuperacao" in sys.argv
     pesquisa = sys.argv[sys.argv.index("--pesquisa") + 1] if "--pesquisa" in sys.argv else "vetorial"
+    modelo = sys.argv[sys.argv.index("--modelo") + 1] if "--modelo" in sys.argv else "llama3.1:8b"
+    prompt = sys.argv[sys.argv.index("--prompt") + 1] if "--prompt" in sys.argv else "v2"
     saida = Path(sys.argv[sys.argv.index("--saida") + 1]) if "--saida" in sys.argv else SAIDA
 
     perguntas = carregar_perguntas(PERGUNTAS)
-    print(f"{len(perguntas)} perguntas carregadas de {PERGUNTAS}\n")
+    print(f"{len(perguntas)} perguntas carregadas de {PERGUNTAS}")
+    if not so_recuperacao:
+        print(f"Respostas: pesquisa {pesquisa}, prompt {prompt}, modelo {modelo} (baseline com o mesmo modelo)")
+    print()
 
     # Uma configuração = método + coleção, por exemplo "hibrido_artigo"
     configs = [(m, c) for m in METODOS for c in COLECOES]
@@ -95,8 +105,9 @@ if __name__ == "__main__":
                     posicoes[nome]["Total"].append(pos)
 
             if not so_recuperacao:
-                linha["resposta_rag"], _ = responder(p["pergunta"], "crp_artigos", K, pesquisa=pesquisa)
-                linha["resposta_baseline"], _ = responder(p["pergunta"], usar_rag=False)
+                linha["resposta_rag"], _ = responder(p["pergunta"], "crp_artigos", K, pesquisa=pesquisa,
+                                                     prompt=prompt, modelo=modelo)
+                linha["resposta_baseline"], _ = responder(p["pergunta"], usar_rag=False, modelo=modelo)
 
             linha["tempo_s"] = round(time.time() - t0)
             w.writerow(linha)
