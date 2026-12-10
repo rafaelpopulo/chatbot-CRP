@@ -1,0 +1,21 @@
+id;resposta_rag_correta;origem_falha;nota
+P01;Não;Recuperação;Art. 24.º fora do top 5,  o sistema recusou responder
+P02;Sim;;
+P03;Não;Geração;Art. 288.º recuperado em 2.º lugar, mas usou o art. 115.º, n.º 4 (limites do referendo)
+P04;Não;Geração;Art. 286.º recuperado em 1.º lugar,  recusou responder
+P05;Não;Geração;Art. 122.º recuperado em 2.º lugar,  recusou responder
+P06;Sim;;
+P07;Sim;;Correta, mas refere "Excerto 1" na resposta
+P08;Sim;;Correta, mas refere "Excerto 2" na resposta
+P09;Sim;;
+P10;Sim;;
+P11;Sim;;
+P12;Sim;;
+P13;Sim;;
+P14;Sim;;
+P15;Não;Geração;Art. 115.º recuperado em 1.º lugar, mas a resposta é incompleta: omite os n.ºs 2 a 4
+P16;Sim;;
+P17;Sim;;
+P18;Sim;;
+P19;Sim;;Recusa correta (fora do âmbito)
+P20;Sim;;Recusa correta (fora do âmbito)

@@ -6,7 +6,7 @@ Estratégia de validação
 3 interpretativas;
 2 fora do âmbito, para testar se o sistema recusa.
 
-2. Avaliação em dois níveis separados: recuperação e geração. Assim sabe-se onde nasce cada erro. Foi esta separação que mostrou que 3 das 4 falhas do RAG não vinham da recuperação, mas do LLM.
+2. Avaliação em dois níveis separados: recuperação e geração. Assim sabe-se onde nasce cada erro. Foi esta separação que mostrou que 4 das 5 falhas do RAG não vinham da recuperação, mas do LLM (ver testes/avaliacao_manual_fase2.csv).
 
 3. Comparações controladas: muda-se uma só variável de cada vez.
 
