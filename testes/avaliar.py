@@ -1,12 +1,14 @@
 """
 Avaliação automática do protótipo (3.ª fase).
 
-Lê as perguntas de testes/perguntas.csv (id;tipo;pergunta;esperados) e grava
-os resultados num CSV à parte, para não apagar os da 2.ª fase.
+Lê as perguntas de testes/perguntas.csv (id;tipo;pergunta;esperados), compara 3 métodos de
+pesquisa (vetorial, BM25, híbrida) nas 2 coleções (por artigo, tamanho fixo) e grava os
+resultados num CSV à parte, para não apagar os da 2.ª fase.
 
 Uso (a partir da raiz do projeto):
   python testes/avaliar.py --so-recuperacao        -> só a recuperação (alguns minutos)
-  python testes/avaliar.py                         -> recuperação + respostas (várias horas no CPU)
+  python testes/avaliar.py                         -> + respostas RAG (vetorial) e baseline
+  python testes/avaliar.py --hibrido               -> + respostas RAG (híbrida) e baseline
   python testes/avaliar.py --saida testes/x.csv    -> escolher o ficheiro de saída
 """
 import csv
@@ -16,12 +18,14 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from rag import recuperar, responder  # noqa: E402
+from bm25 import pesquisar_bm25  # noqa: E402
+from rag import recuperar, recuperar_hibrido, responder  # noqa: E402
 
 K = 5
 PERGUNTAS = Path("testes/perguntas.csv")
 SAIDA = Path("testes/resultados_fase3.csv")
 COLECOES = {"artigo": "crp_artigos", "fixo": "crp_fixos"}
+METODOS = {"vetorial": recuperar, "bm25": pesquisar_bm25, "hibrido": recuperar_hibrido}
 
 
 def carregar_perguntas(caminho):
@@ -53,18 +57,23 @@ def resumo(posicoes):
 
 if __name__ == "__main__":
     so_recuperacao = "--so-recuperacao" in sys.argv
+    hibrido = "--hibrido" in sys.argv
     saida = Path(sys.argv[sys.argv.index("--saida") + 1]) if "--saida" in sys.argv else SAIDA
 
     perguntas = carregar_perguntas(PERGUNTAS)
     print(f"{len(perguntas)} perguntas carregadas de {PERGUNTAS}\n")
 
+    # Uma configuração = método + coleção, por exemplo "hibrido_artigo"
+    configs = [(m, c) for m in METODOS for c in COLECOES]
+    nomes = [f"{m}_{c}" for m, c in configs]
+
     campos = ["id", "tipo", "pergunta", "esperado"]
-    for nome in COLECOES:
-        campos += [f"pos_{nome}", f"artigos_rec_{nome}"]
+    for n in nomes:
+        campos += [f"pos_{n}", f"artigos_{n}"]
     campos += ["resposta_rag", "resposta_baseline", "tempo_s"]
 
-    # posicoes[metodo][tipo] = lista de posições; o tipo "Total" junta todas
-    posicoes = {nome: defaultdict(list) for nome in COLECOES}
+    # posicoes[config][tipo] = lista de posições; o tipo "Total" junta todas
+    posicoes = {n: defaultdict(list) for n in nomes}
 
     with saida.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=campos, delimiter=";")
@@ -75,9 +84,9 @@ if __name__ == "__main__":
             linha = {"id": p["id"], "tipo": p["tipo"], "pergunta": p["pergunta"],
                      "esperado": ",".join(map(str, p["esperados"])) or "—"}
 
-            for nome, colecao in COLECOES.items():
-                chunks = recuperar(p["pergunta"], colecao, K)
-                linha[f"artigos_rec_{nome}"] = " | ".join(c["artigos"] for c in chunks)
+            for (metodo, col), nome in zip(configs, nomes):
+                chunks = METODOS[metodo](p["pergunta"], COLECOES[col], K)
+                linha[f"artigos_{nome}"] = " | ".join(c["artigos"] for c in chunks)
                 if p["esperados"]:  # as perguntas fora do âmbito não entram no Hit@K nem no MRR
                     pos = posicao(chunks, p["esperados"])
                     linha[f"pos_{nome}"] = pos
@@ -85,21 +94,23 @@ if __name__ == "__main__":
                     posicoes[nome]["Total"].append(pos)
 
             if not so_recuperacao:
-                linha["resposta_rag"], _ = responder(p["pergunta"], "crp_artigos", K)
+                linha["resposta_rag"], _ = responder(p["pergunta"], "crp_artigos", K, hibrido=hibrido)
                 linha["resposta_baseline"], _ = responder(p["pergunta"], usar_rag=False)
 
             linha["tempo_s"] = round(time.time() - t0)
             w.writerow(linha)
             f.flush()  # grava já, para não perder nada se o script for interrompido
             print(f"{p['id']} {p['tipo']:15} | " +
-                  " ".join(f"{n}={linha.get(f'pos_{n}', '—')}" for n in COLECOES) +
+                  " ".join(f"{n}={linha.get(f'pos_{n}', '—')}" for n in nomes) +
                   f" | {linha['tempo_s']} s")
 
-    # Tabela final: Hit@K e MRR por tipo de pergunta e por método
-    tipos = ["Total"] + sorted(t for t in posicoes["artigo"] if t != "Total")
-    print(f"\n=== Recuperação (Hit@{K} / MRR) — resultados em {saida} ===")
-    print(f"{'Tipo':15} {'N':>3} | " + " | ".join(f"{n:^15}" for n in COLECOES))
-    for t in tipos:
-        valores = [resumo(posicoes[n][t]) for n in COLECOES]
-        n = valores[0][2]
-        print(f"{t:15} {n:>3} | " + " | ".join(f"{h:>5.0%} / {m:.2f}  " for h, m, _ in valores))
+    # Tabelas finais: Hit@K e MRR por tipo de pergunta, uma tabela por coleção
+    tipos = ["Total"] + sorted(t for t in posicoes[nomes[0]] if t != "Total")
+    print(f"\nResultados gravados em {saida}")
+    for col in COLECOES:
+        print(f"\n=== Coleção: {col} — Hit@{K} / MRR ===")
+        print(f"{'Tipo':15} {'N':>3} | " + " | ".join(f"{m:^14}" for m in METODOS))
+        for t in tipos:
+            valores = [resumo(posicoes[f"{m}_{col}"][t]) for m in METODOS]
+            n = valores[0][2]
+            print(f"{t:15} {n:>3} | " + " | ".join(f"{h:>4.0%} / {mr:.2f}  " for h, mr, _ in valores))
