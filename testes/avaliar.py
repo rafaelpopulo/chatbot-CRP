@@ -9,9 +9,11 @@ Uso (a partir da raiz do projeto):
   python testes/avaliar.py --so-recuperacao          -> só a recuperação (alguns minutos)
   python testes/avaliar.py                           -> + respostas RAG (vetorial) e baseline
   python testes/avaliar.py --pesquisa complementar   -> + respostas RAG com esse método e baseline
-  python testes/avaliar.py --modelo qwen2.5:7b       -> LLM das respostas (RAG e baseline); defeito: llama3.1:8b
+  python testes/avaliar.py --modelo llama3.1:8b      -> LLM das respostas (RAG e baseline); defeito: qwen2.5:7b
   python testes/avaliar.py --prompt v1               -> prompt das respostas RAG; defeito: v2
   python testes/avaliar.py --saida testes/x.csv      -> escolher o ficheiro de saída
+  python testes/avaliar.py ... --continuar           -> retoma uma avaliação interrompida: salta as
+                                                        perguntas que já estão no ficheiro de saída
 
 Exemplo da avaliação completa da 3.ª fase:
   python testes/avaliar.py --pesquisa complementar --modelo qwen2.5:7b --prompt v2 --saida testes/resultados_qwen_v2.csv
@@ -24,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from bm25 import pesquisar_bm25  # noqa: E402
-from rag import recuperar, recuperar_complementar, recuperar_hibrido, responder  # noqa: E402
+from rag import MODELO_LLM, recuperar, recuperar_complementar, recuperar_hibrido, responder  # noqa: E402
 
 K = 5
 PERGUNTAS = Path("testes/perguntas.csv")
@@ -64,9 +66,10 @@ def resumo(posicoes):
 if __name__ == "__main__":
     so_recuperacao = "--so-recuperacao" in sys.argv
     pesquisa = sys.argv[sys.argv.index("--pesquisa") + 1] if "--pesquisa" in sys.argv else "vetorial"
-    modelo = sys.argv[sys.argv.index("--modelo") + 1] if "--modelo" in sys.argv else "llama3.1:8b"
+    modelo = sys.argv[sys.argv.index("--modelo") + 1] if "--modelo" in sys.argv else MODELO_LLM
     prompt = sys.argv[sys.argv.index("--prompt") + 1] if "--prompt" in sys.argv else "v2"
     saida = Path(sys.argv[sys.argv.index("--saida") + 1]) if "--saida" in sys.argv else SAIDA
+    continuar = "--continuar" in sys.argv and saida.exists()
 
     perguntas = carregar_perguntas(PERGUNTAS)
     print(f"{len(perguntas)} perguntas carregadas de {PERGUNTAS}")
@@ -86,11 +89,26 @@ if __name__ == "__main__":
     # posicoes[config][tipo] = lista de posições; o tipo "Total" junta todas
     posicoes = {n: defaultdict(list) for n in nomes}
 
-    with saida.open("w", newline="", encoding="utf-8-sig") as f:
+    # --continuar: lê o que já foi gravado, conta essas posições e salta essas perguntas
+    feitas = set()
+    if continuar:
+        with saida.open(encoding="utf-8-sig") as f:
+            for linha in csv.DictReader(f, delimiter=";"):
+                feitas.add(linha["id"])
+                for n in nomes:
+                    if linha.get(f"pos_{n}") not in (None, ""):
+                        posicoes[n][linha["tipo"]].append(int(linha[f"pos_{n}"]))
+                        posicoes[n]["Total"].append(int(linha[f"pos_{n}"]))
+        print(f"A continuar: {len(feitas)} perguntas já feitas em {saida}\n")
+
+    with saida.open("a" if continuar else "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=campos, delimiter=";")
-        w.writeheader()
+        if not continuar:
+            w.writeheader()
 
         for p in perguntas:
+            if p["id"] in feitas:
+                continue
             t0 = time.time()
             linha = {"id": p["id"], "tipo": p["tipo"], "pergunta": p["pergunta"],
                      "esperado": ",".join(map(str, p["esperados"])) or "—"}

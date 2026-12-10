@@ -1,4 +1,3 @@
 pypdf
 chromadb
 ollama
-streamlit

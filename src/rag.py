@@ -21,11 +21,11 @@ from bm25 import pesquisar_bm25
 
 PASTA_DB = "db"
 MODELO_EMB = "bge-m3"
-MODELO_LLM = "llama3.1:8b"
-K = 5
+MODELO_LLM = "qwen2.5:7b"   # 3.ª fase: substituiu o llama3.1:8b (ver testes/falhas.txt)
+K = 5            
 RRF_K = 60          # constante do Reciprocal Rank Fusion (Cormack et al., 2009)
 CANDIDATOS = 20     # quantos resultados cada método entrega à fusão
-
+MAX_TOKENS = 800    # limite de tokens por resposta: evita que o modelo entre em ciclo e fique a gerar sem parar
 # Prompt da 2.ª fase (mantido para comparação)
 SISTEMA_RAG_V1 = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
 Regras:
@@ -110,7 +110,7 @@ def gerar(sistema, mensagem, stream=False, modelo=MODELO_LLM):
     """Passo 12: envia o prompt ao LLM (por defeito o Llama 3.1 8B) via Ollama e devolve a resposta."""
     mensagens = [{"role": "system", "content": sistema},
                  {"role": "user", "content": mensagem}]
-    opcoes = {"temperature": 0.1}
+    opcoes = {"temperature": 0.1, "num_predict": MAX_TOKENS}
 
     if not stream:
         return ollama.chat(model=modelo, messages=mensagens, options=opcoes)["message"]["content"]
