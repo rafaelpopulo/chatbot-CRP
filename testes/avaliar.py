@@ -1,15 +1,15 @@
 """
 Avaliação automática do protótipo (3.ª fase).
 
-Lê as perguntas de testes/perguntas.csv (id;tipo;pergunta;esperados), compara 3 métodos de
-pesquisa (vetorial, BM25, híbrida) nas 2 coleções (por artigo, tamanho fixo) e grava os
-resultados num CSV à parte, para não apagar os da 2.ª fase.
+Lê as perguntas de testes/perguntas.csv (id;tipo;pergunta;esperados), compara 4 métodos de
+pesquisa (vetorial, BM25, híbrida, complementar) nas 2 coleções (por artigo, tamanho fixo) e
+grava os resultados num CSV à parte, para não apagar os da 2.ª fase.
 
 Uso (a partir da raiz do projeto):
-  python testes/avaliar.py --so-recuperacao        -> só a recuperação (alguns minutos)
-  python testes/avaliar.py                         -> + respostas RAG (vetorial) e baseline
-  python testes/avaliar.py --hibrido               -> + respostas RAG (híbrida) e baseline
-  python testes/avaliar.py --saida testes/x.csv    -> escolher o ficheiro de saída
+  python testes/avaliar.py --so-recuperacao          -> só a recuperação (alguns minutos)
+  python testes/avaliar.py                           -> + respostas RAG (vetorial) e baseline
+  python testes/avaliar.py --pesquisa complementar   -> + respostas RAG com esse método e baseline
+  python testes/avaliar.py --saida testes/x.csv      -> escolher o ficheiro de saída
 """
 import csv
 import sys
@@ -19,13 +19,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from bm25 import pesquisar_bm25  # noqa: E402
-from rag import recuperar, recuperar_hibrido, responder  # noqa: E402
+from rag import recuperar, recuperar_complementar, recuperar_hibrido, responder  # noqa: E402
 
 K = 5
 PERGUNTAS = Path("testes/perguntas.csv")
 SAIDA = Path("testes/resultados_fase3.csv")
 COLECOES = {"artigo": "crp_artigos", "fixo": "crp_fixos"}
-METODOS = {"vetorial": recuperar, "bm25": pesquisar_bm25, "hibrido": recuperar_hibrido}
+METODOS = {"vetorial": recuperar, "bm25": pesquisar_bm25, "hibrido": recuperar_hibrido,
+           "complementar": recuperar_complementar}
 
 
 def carregar_perguntas(caminho):
@@ -57,7 +58,7 @@ def resumo(posicoes):
 
 if __name__ == "__main__":
     so_recuperacao = "--so-recuperacao" in sys.argv
-    hibrido = "--hibrido" in sys.argv
+    pesquisa = sys.argv[sys.argv.index("--pesquisa") + 1] if "--pesquisa" in sys.argv else "vetorial"
     saida = Path(sys.argv[sys.argv.index("--saida") + 1]) if "--saida" in sys.argv else SAIDA
 
     perguntas = carregar_perguntas(PERGUNTAS)
@@ -94,7 +95,7 @@ if __name__ == "__main__":
                     posicoes[nome]["Total"].append(pos)
 
             if not so_recuperacao:
-                linha["resposta_rag"], _ = responder(p["pergunta"], "crp_artigos", K, hibrido=hibrido)
+                linha["resposta_rag"], _ = responder(p["pergunta"], "crp_artigos", K, pesquisa=pesquisa)
                 linha["resposta_baseline"], _ = responder(p["pergunta"], usar_rag=False)
 
             linha["tempo_s"] = round(time.time() - t0)
