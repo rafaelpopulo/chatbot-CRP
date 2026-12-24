@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot da Constituição da República Portuguesa</title>
+<style>
+  :root {
+    --verde: #1f4e3d; --verde-claro: #e7efe9; --vermelho: #8b1e2d; --vermelho-claro: #f7e6e8;
+    --texto: #1d1d1f; --cinza: #6b6b70; --linha: #dcdcdf; --fundo: #f6f5f1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--texto);
+         background: var(--fundo); line-height: 1.55; }
+  header { background: var(--verde); color: #fff; padding: 18px 32px; }
+  header h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: normal; font-size: 1.6rem; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  .aviso-fixo { background: var(--vermelho-claro); color: var(--vermelho); border-bottom: 1px solid #e8c9cd;
+                padding: 10px 32px; font-size: .88rem; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 32px 48px; display: grid;
+         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .cartao { background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 20px 22px; }
+  form textarea { width: 100%; min-height: 90px; padding: 12px; font: inherit; border: 1px solid var(--linha);
+                  border-radius: 8px; resize: vertical; }
+  form textarea:focus { outline: 2px solid var(--verde); border-color: transparent; }
+  .linha-form { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  select { font: inherit; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 8px; flex: 1; min-width: 240px; }
+  button { font: inherit; background: var(--verde); color: #fff; border: 0; border-radius: 8px;
+           padding: 9px 22px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #a-pensar { display: none; color: var(--cinza); font-size: .9rem; margin-top: 10px; }
+  .exemplos { margin-top: 10px; font-size: .85rem; color: var(--cinza); }
+  .exemplos a { color: var(--verde); cursor: pointer; text-decoration: underline; margin-right: 10px; }
+  h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.15rem; margin: 0 0 10px; }
+  .pergunta { color: var(--cinza); font-style: italic; margin-bottom: 12px; }
+  .resposta { font-size: 1.02rem; }
+  .meta { color: var(--cinza); font-size: .82rem; margin-top: 14px; }
+  .alerta { background: #fff7e0; border: 1px solid #f0d58a; color: #6b5200; border-radius: 8px;
+            padding: 10px 14px; margin-top: 14px; font-size: .9rem; }
+  .alerta ul { margin: 4px 0 0 18px; padding: 0; }
+  .erro { color: var(--vermelho); margin-top: 10px; }
+  .artigo { border: 1px solid var(--linha); border-radius: 8px; margin-bottom: 12px; background: #fff; }
+  .artigo summary { padding: 10px 14px; cursor: pointer; font-weight: 600; font-size: .93rem; }
+  .artigo.citado { border-color: var(--verde); background: var(--verde-claro); }
+  .etiqueta { display: inline-block; font-size: .72rem; font-weight: 600; background: var(--verde); color: #fff;
+              border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+  .artigo .corpo { padding: 0 14px 12px; white-space: pre-line; font-size: .9rem; }
+  .vazio { color: var(--cinza); font-size: .92rem; }
+  footer { text-align: center; color: var(--cinza); font-size: .8rem; padding: 0 32px 28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chatbot da Constituição da República Portuguesa</h1>
+  <p>Apoio ao estudo da CRP (VII Revisão, 2005) · respostas com os artigos em que se baseiam</p>
+</header>
+<div class="aviso-fixo">
+  As respostas são geradas por um sistema de inteligência artificial e podem conter erros: confirma sempre no texto
+  dos artigos. <strong>Não constitui aconselhamento jurídico.</strong> Não escrevas dados pessoais (nome, NIF, morada).
+</div>
+
+<main>
+  <section>
+    <div class="cartao">
+      <form id="formulario" method="post" action="/perguntar">
+        <textarea name="pergunta" id="pergunta" placeholder="Escreve a tua pergunta sobre a Constituição…" required>{{ pergunta or "" }}</textarea>
+        <div class="linha-form">
+          <select name="modo">
+            {% for chave, (rotulo, _, _) in modos.items() %}
+              <option value="{{ chave }}" {% if chave == modo %}selected{% endif %}>{{ rotulo }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" id="botao">Perguntar</button>
+        </div>
+        <div id="a-pensar">A pensar… o modelo corre neste computador e pode demorar 1 a 3 minutos.</div>
+        <div class="exemplos">Exemplos:
+          <a data-q="A pena de morte é permitida em Portugal?">pena de morte</a>
+          <a data-q="Quantos juízes tem o Tribunal Constitucional?">Tribunal Constitucional</a>
+          <a data-q="A polícia pode entrar em minha casa à noite?">domicílio</a>
+          <a data-q="Que matérias não podem ser alteradas numa revisão constitucional?">limites da revisão</a>
+        </div>
+        {% if erro %}<div class="erro">{{ erro }}</div>{% endif %}
+      </form>
+    </div>
+
+    {% if resposta %}
+    <div class="cartao" style="margin-top:20px">
+      <h2>Resposta</h2>
+      <div class="pergunta">{{ pergunta }}</div>
+      <div class="resposta">{{ resposta }}</div>
+      {% if avisos %}
+      <div class="alerta"><strong>Citações a confirmar</strong> (verificação automática):
+        <ul>{% for a in avisos %}<li>{{ a }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+      <div class="meta">{{ modos[modo][0] }} · modelo {{ modelo }} · {{ "%.0f"|format(segundos) }} s</div>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside>
+    <div class="cartao">
+      <h2>Artigos consultados</h2>
+      {% if artigos %}
+        {% set algum_citado = artigos | selectattr("citado") | list %}
+        {% for a in artigos %}
+        <details class="artigo {% if a.citado %}citado{% endif %}" {% if a.citado or (not algum_citado and loop.first) %}open{% endif %}>
+          <summary>{{ a.titulo }}{% if a.citado %}<span class="etiqueta">citado</span>{% endif %}</summary>
+          <div class="corpo">{{ a.corpo }}</div>
+        </details>
+        {% endfor %}
+      {% elif resposta and not usar_rag %}
+        <p class="vazio">No modo sem RAG o modelo responde de memória, sem consultar a Constituição.
+           Compara com a mesma pergunta num dos modos RAG.</p>
+      {% else %}
+        <p class="vazio">Os artigos da Constituição usados na resposta aparecem aqui, para que os possas confirmar.</p>
+      {% endif %}
+    </div>
+  </aside>
+</main>
+
+<footer>Rafael Pópulo (a22505044) · Inteligência Artificial · ISLA 2026/2027 ·
+  BGE-M3 + ChromaDB + BM25 + Qwen 2.5 7B, tudo a correr localmente</footer>
+
+<script>
+  const form = document.getElementById("formulario");
+  form.addEventListener("submit", () => {
+    document.getElementById("botao").disabled = true;
+    document.getElementById("a-pensar").style.display = "block";
+  });
+  document.querySelectorAll(".exemplos a").forEach(a => a.addEventListener("click", () => {
+    document.getElementById("pergunta").value = a.dataset.q;
+  }));
+</script>
+</body>
+</html>
