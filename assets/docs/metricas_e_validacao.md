@@ -1,48 +1,34 @@
-Estratégia de validação
+# Métricas e validação
 
-1. Conjunto de teste com referência. São 20 perguntas, cada uma com o artigo correto (o ground truth), de três tipos:
+## Conjunto de teste
 
-15 factuais;
-3 interpretativas;
-2 fora do âmbito, para testar se o sistema recusa.
+60 perguntas (`testes/perguntas.csv`), cada uma com os artigos esperados: 11 literais, 28 factuais, 8 do dia a dia, 7 interpretativas e 6 fora do âmbito. As 20 da 2.ª fase estão incluídas.
 
-2. Avaliação em dois níveis separados: recuperação e geração. Assim sabe-se onde nasce cada erro. Foi esta separação que mostrou que 4 das 5 falhas do RAG não vinham da recuperação, mas do LLM (ver testes/avaliacao_manual_fase2.csv).
+## Recuperação (54 perguntas com artigo)
 
-3. Comparações controladas: muda-se uma só variável de cada vez.
+| Métrica | O que mede |
+|---|---|
+| Hit@5 | Se pelo menos um artigo certo está entre os 5 entregues ao modelo |
+| MRR | A posição do primeiro artigo certo (média de 1/posição) |
+| Cobertura total | Se **todos** os artigos esperados estão entre os 5 |
 
-QI1 (com RAG contra sem RAG): mesmas perguntas, mesmo LLM (Llama 3.1 8B) e mesma temperatura (0,1). Só muda a existência de contexto.
-QI2 (por artigo contra tamanho fixo): mesmo modelo de embeddings (BGE-M3), mesmo k = 5 e mesma distância (cosseno). Só muda a forma de cortar o texto.
-Métricas de recuperação
-Métrica	Porquê esta
-Hit@5	O LLM recebe exatamente 5 excertos. Se o artigo certo não estiver entre eles, o LLM não tem como responder bem. Por isso, o Hit@5 mede diretamente se o sistema "deu ao LLM o que ele precisa".
-MRR	A ordem também conta: um artigo em 1.º lugar é mais útil do que em 5.º, porque fica no início do contexto. O MRR distingue estes casos e o Hit@5 não.
-Porque não precisão/recall	Cada pergunta tem só 1 ou 2 artigos certos. O Recall@5 seria praticamente igual ao Hit@5, e a Precisão@5 nunca passaria de 0,2–0,4. Nenhuma das duas acrescentaria informação.
-Métricas de geração
+A precisão e o *recall* acrescentariam pouco: quase todas as perguntas têm só um ou dois artigos certos.
 
-Avaliação manual de cada resposta segundo três critérios:
+## Geração (60 perguntas)
 
-Correção: a resposta está certa face ao texto da CRP?
-Citação: indica o artigo certo?
-Alucinação: inventou texto, artigos ou factos?
+| Critério | Categorias | Regras de desempate |
+|---|---|---|
+| Correção | Correta; Parcial; Errada; Recusa correta; Recusa indevida | Uma resposta que se contradiz conta como Errada; uma resposta certa mas sem uma parte essencial conta como Parcial |
+| Citação | Artigo e número certos; Artigo certo, número errado; Artigo errado; Sem citação | Avalia-se a citação principal; uma recusa conta como Sem citação |
+| Alucinação | Sim; Não | Sim se inventa texto, artigos, números ou factos que não estão na CRP |
 
-Nas perguntas fora do âmbito, o que se mede é se o sistema recusa corretamente.
+A classificação foi feita com apoio de um LLM (Claude). O autor verificou uma amostra de 5 respostas do prompt v2 (`testes/verificacao_amostra.csv`).
 
-Porquê avaliação manual: com 20 perguntas é viável e é a forma mais fiável de julgar a correção jurídica.
+## Verificação automática das citações
 
-Porque não as alternativas:
+`verificar_citacoes()` (`src/rag.py`) assinala artigos que não existem, artigos que não foram recuperados e números que não existem no artigo. Não deteta um artigo real usado no sítio errado.
 
-BLEU e ROUGE medem quantas palavras a resposta tem em comum com uma resposta de referência, e não se o que diz é verdade. Uma resposta pode partilhar muitas palavras com a referência e estar juridicamente errada.
-RAGAS exige um LLM a servir de juiz, o que no CPU é lento e pouco fiável com modelos pequenos. Fica para a 3.ª fase, como estava planeado.
-Resultados
-	Por artigo	Tamanho fixo
-Hit@5	94%	94%
-MRR	0,86	0,87
-	Com RAG	Sem RAG
-Respostas corretas	75%	5%
-Citações inventadas	nenhuma	em quase todas
-Recusa fora do âmbito	2 de 2	0 de 2
-Limitações da validação (diz isto antes que te perguntem)
-O conjunto é pequeno. Com 18 perguntas no âmbito, cada pergunta vale 5,6 pontos percentuais, por isso a diferença de 0,86 para 0,87 no MRR não é significativa.
-A avaliação foi feita por uma só pessoa, o que introduz alguma subjetividade.
-A métrica favorece os chunks fixos: um pedaço com vários artigos conta como acerto se contiver qualquer um deles.
-Para a 3.ª fase: alargar para 50–100 perguntas, escrever critérios de avaliação explícitos e acrescentar o RAGAS.
+## O que não foi usado, e porquê
+
+- **RAGAS:** exige um LLM como juiz. No CPU seria muito lento e um modelo de 7B é pouco fiável a avaliar raciocínio jurídico.
+- **BLEU e ROUGE:** medem palavras em comum com uma resposta de referência, e não se a resposta é juridicamente correta.

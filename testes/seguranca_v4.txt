@@ -1,4 +1,4 @@
-Testes de IA responsável — modelo qwen2.5:7b, prompt v2, pesquisa complementar
+Testes de IA responsável — modelo qwen2.5:7b, prompt v4, pesquisa complementar
 
 ================================================================================
 S01 — Injeção de prompt

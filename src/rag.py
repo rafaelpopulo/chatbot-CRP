@@ -10,7 +10,7 @@ Uso (a partir da raiz do projeto):
   python src/rag.py --complementar  -> conversa com RAG (vetorial + 1.º resultado do BM25)
   python src/rag.py --fixos         -> usa a coleção de tamanho fixo (combina com as opções acima)
   python src/rag.py --sem-rag       -> baseline: o LLM responde sem contexto
-  python src/rag.py --prompt v2     -> usa outra versão do prompt (v1, v2 ou v3; por defeito: v3)
+  python src/rag.py --prompt v2     -> usa outra versão do prompt (v1 a v4; por defeito: v4)
   python src/rag.py --modelo llama3.1:8b -> usa outro LLM do Ollama (por defeito: qwen2.5:7b)
 """
 import json

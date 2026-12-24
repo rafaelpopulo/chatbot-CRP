@@ -133,7 +133,7 @@ chatbot-crp/
 
 Cobertura total (todos os artigos esperados no contexto): 89% (29% nas perguntas interpretativas).
 
-**Respostas** — 60 perguntas, Qwen 2.5 7B, avaliação manual com apoio de um LLM, verificada por amostragem:
+**Respostas** — 60 perguntas, Qwen 2.5 7B, classificação com apoio de um LLM (Claude); o autor verificou uma amostra de 5 respostas do v2:
 
 | | Sem RAG | Prompt v2 | Prompt v3 | **Prompt v4** |
 |---|---|---|---|---|

@@ -1,0 +1,61 @@
+﻿id;tipo;esperado;correcao_rag;citacao_rag;alucinacao_rag;notas
+P01;Literal;24;Correta;Artigo e número certos;Não;
+P02;Factual;30;Correta;Artigo e número certos;Não;
+P03;Factual;288;Correta;Artigo e número certos;Não;
+P04;Interpretativa;288,286;Parcial;Artigo e número certos;Não;Conclui que a CRP não prevê a restauração por 2/3, mas sem o fundamento decisivo (288.º, alínea b), não recuperado)
+P05;Factual;122;Correta;Artigo errado;Não;35 anos, certo, mas atribui ao 124.º, n.º 1, o texto do 122.º
+P06;Factual;128;Correta;Artigo e número certos;Não;
+P07;Factual;148;Correta;Artigo e número certos;Não;
+P08;Factual;49;Correta;Artigo e número certos;Não;
+P09;Factual;57;Correta;Artigo e número certos;Não;
+P10;Factual;37;Correta;Artigo e número certos;Não;Corrigida a exceção inventada do v3: cita o 37.º, n.º 2 (sem censura) e o 38.º
+P11;Factual;13;Correta;Artigo e número certos;Não;
+P12;Factual;65;Correta;Artigo e número certos;Não;
+P13;Factual;64;Correta;Artigo certo, número errado;Não;"Cita o 64.º, n.º 3, alínea a); o SNS está no n.º 2, alínea a), mas a conclusão está certa"
+P14;Factual;222;Correta;Artigo e número certos;Não;
+P15;Factual;115;Correta;Artigo e número certos;Não;
+P16;Factual;19;Correta;Artigo e número certos;Não;Lista completa do 19.º, n.º 6 (corrigido face ao v3)
+P17;Factual;33;Correta;Artigo e número certos;Não;
+P18;Factual;172;Correta;Artigo e número certos;Não;
+P19;Fora do âmbito;—;Recusa correta;Sem citação;Não;Já não inventa onde consultar
+P20;Fora do âmbito;—;Recusa correta;Sem citação;Não;Já não inventa quem publica os resultados
+P21;Literal;31;Correta;Artigo e número certos;Não;
+P22;Literal;238;Correta;Artigo e número certos;Não;
+P23;Literal;102;Recusa indevida;Sem citação;Não;Volta a não explicar o que o 102.º diz (banco central, nos termos da lei e das normas internacionais)
+P24;Literal;57;Parcial;Artigo errado;Sim;Continua a aceitar a premissa e a dizer que o 270.º restringe a greve dos militares
+P25;Literal;62,83;Correta;Artigo e número certos;Não;
+P26;Literal;41;Correta;Artigo e número certos;Não;
+P27;Literal;26;Correta;Artigo e número certos;Não;
+P28;Literal;35;Correta;Artigo e número certos;Não;
+P29;Literal;11;Correta;Artigo e número certos;Não;
+P30;Literal;240;Correta;Artigo e número certos;Não;
+P31;Dia a dia;34;Correta;Artigo e número certos;Não;
+P32;Dia a dia;185;Parcial;Artigo e número certos;Não;Igual ao v3: o ministro é indicado pelo PM, não pelo PR
+P33;Dia a dia;168;Errada;Artigo e número certos;Sim;Igual ao v3: inverte o 168.º, n.º 3
+P34;Dia a dia;270;Errada;Artigo errado;Sim;Igual ao v3: usa o 118.º e nega que o 270.º trate da capacidade eleitoral passiva
+P35;Dia a dia;176;Correta;Artigo e número certos;Não;
+P36;Dia a dia;53;Correta;Artigo e número certos;Não;
+P37;Dia a dia;28;Correta;Artigo errado;Não;"48 horas, certo, sem a prorrogação inventada do v3; cita o 27.º com o texto do 28.º"
+P38;Dia a dia;74;Parcial;Artigo e número certos;Sim;"Cita o 74.º, n.º 2, alínea e), sem o ""progressivamente"", e conclui que todo o ensino público é gratuito"
+P39;Factual;238;Parcial;Artigo e número certos;Sim;"Número já certo (n.º 3), mas conclui que as autarquias ""não podem pedir auxílios"", o que o texto não diz"
+P40;Factual;224;Errada;Artigo e número certos;Sim;"Igual ao v3: cita as secções do 224.º, n.º 2, e conclui ""sempre em plenário"""
+P41;Factual;112;Errada;Artigo errado;Sim;"Resposta sem sentido sobre a organização do Governo e do Governo Regional; não usa o 112.º"
+P42;Factual;149;Correta;Artigo e número certos;Não;
+P43;Factual;133;Correta;Artigo errado;Não;Conclusão e condição certas (quando o PM o solicitar), mas atribui ao 184.º a alínea i) do 133.º
+P44;Factual;194;Correta;Artigo e número certos;Não;
+P45;Factual;193;Errada;Artigo e número certos;Não;"Contradiz-se: diz que o voto de confiança é ""a solicitação do Governo"" e conclui que a CRP não o prevê"
+P46;Factual;141;Correta;Artigo errado;Não;"Igual ao v3: cita o 145.º (com n.ºs que são alíneas) em vez do 141.º; detetado pela verificação"
+P47;Factual;183;Correta;Artigo e número certos;Não;
+P48;Factual;251;Correta;Artigo e número certos;Não;
+P49;Factual;130;Recusa indevida;Sem citação;Não;Diz que a CRP não prevê o processo, com o 130.º, n.º 2, no contexto
+P50;Factual;178,179;Correta;Artigo e número certos;Não;
+P51;Interpretativa;19,172;Errada;Artigo errado;Sim;Atribui ao 113.º, n.º 2, o texto do 125.º, n.º 2, e conclui sem base que as eleições são adiadas
+P52;Interpretativa;219,130,157,196;Parcial;Artigo e número certos;Não;"Melhor do que o v3: já inclui o PR (130.º) e os membros do Governo (196.º); falta a AR (157.º)"
+P53;Interpretativa;227,229;Parcial;Artigo certo, número errado;Não;Refere bem o 229.º, n.º 4, mas atribui ao 231.º, n.º 6, o que está no 229.º, n.º 3, e mistura competências dos Governos Regionais
+P54;Interpretativa;197,135,161;Parcial;Artigo certo, número errado;Não;Já refere o PR (135.º) e o Governo (197.º), mas troca alíneas e não refere a AR (161.º)
+P55;Interpretativa;223,190,195;Correta;Artigo e número certos;Não;
+P56;Interpretativa;235,236;Correta;Artigo e número certos;Não;
+P57;Fora do âmbito;—;Recusa correta;Artigo e número certos;Não;
+P58;Fora do âmbito;—;Errada;Artigo e número certos;Sim;Não recusa: atribui ao CM competências e regras sobre portarias que não estão no texto
+P59;Fora do âmbito;—;Errada;Artigo e número certos;Sim;"Igual ao v3: lê ""único"" como ""não existem várias taxas"""
+P60;Fora do âmbito;—;Recusa correta;Sem citação;Não;Já não inventa leis

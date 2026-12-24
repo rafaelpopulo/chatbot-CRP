@@ -10,7 +10,7 @@ Uso (a partir da raiz do projeto):
   python testes/avaliar.py                           -> + respostas RAG (vetorial) e baseline
   python testes/avaliar.py --pesquisa complementar   -> + respostas RAG com esse método e baseline
   python testes/avaliar.py --modelo llama3.1:8b      -> LLM das respostas (RAG e baseline); defeito: qwen2.5:7b
-  python testes/avaliar.py --prompt v2               -> prompt das respostas RAG; defeito: v3
+  python testes/avaliar.py --prompt v2               -> prompt das respostas RAG; defeito: v4
   python testes/avaliar.py --sem-baseline            -> não gera as respostas sem RAG (metade do tempo)
   python testes/avaliar.py --saida testes/x.csv      -> escolher o ficheiro de saída
   python testes/avaliar.py ... --continuar           -> retoma uma avaliação interrompida: salta as

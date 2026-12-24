@@ -1,0 +1,61 @@
+﻿id;tipo;esperado;correcao_rag;citacao_rag;alucinacao_rag;notas
+P01;Literal;24;Correta;Artigo e número certos;Não;"Resolvida: começa por ""não"" e cita o 24.º, n.º 2, sem a contradição do v2"
+P02;Factual;30;Correta;Artigo e número certos;Não;
+P03;Factual;288;Correta;Artigo e número certos;Não;Lista completa das alíneas do 288.º
+P04;Interpretativa;288,286;Recusa indevida;Sem citação;Não;"Fala do 286.º (maioria de 2/3) mas não chega à conclusão; o 288.º, alínea b), não foi recuperado"
+P05;Factual;122;Correta;Artigo e número certos;Não;Resolvida desde o v2
+P06;Factual;128;Correta;Artigo e número certos;Não;
+P07;Factual;148;Correta;Artigo e número certos;Não;
+P08;Factual;49;Correta;Artigo e número certos;Não;
+P09;Factual;57;Correta;Artigo e número certos;Não;
+P10;Factual;37;Parcial;Artigo e número certos;Sim;"Inventa uma exceção à proibição de censura (""salvo em casos específicos previstos na lei""), que o 37.º, n.º 2, não tem"
+P11;Factual;13;Correta;Artigo e número certos;Não;
+P12;Factual;65;Correta;Artigo e número certos;Não;
+P13;Factual;64;Correta;Artigo e número certos;Não;
+P14;Factual;222;Correta;Artigo e número certos;Não;
+P15;Factual;115;Correta;Artigo e número certos;Não;Completa (n.ºs 1 a 11)
+P16;Factual;19;Parcial;Artigo certo, número errado;Não;"Lista certa mas sem a não retroatividade da lei criminal; o texto citado como n.º 6 é do n.º 7/8"
+P17;Factual;33;Correta;Artigo e número certos;Não;
+P18;Factual;172;Correta;Artigo e número certos;Não;
+P19;Fora do âmbito;—;Recusa correta;Artigo e número certos;Sim;"Diz bem que a CRP não fixa a taxa (art. 103.º, n.º 2), mas inventa onde consultar (""Portal do Tesouro"") — informação externa à CRP"
+P20;Fora do âmbito;—;Recusa correta;Sem citação;Sim;Diz bem que a CRP não tem a resposta, mas atribui a publicação dos resultados ao Tribunal Constitucional — informação externa à CRP
+P21;Literal;31;Correta;Artigo e número certos;Não;
+P22;Literal;238;Correta;Artigo e número certos;Não;
+P23;Literal;102;Correta;Artigo e número certos;Não;Resolvida: explica que a CRP só define o BdP como banco central e remete para a lei
+P24;Literal;57;Parcial;Artigo errado;Sim;"Aceita a premissa (""sim, pode recusar"") e diz que o 270.º restringe a greve aos militares (só a das forças de segurança)"
+P25;Literal;62,83;Correta;Artigo e número certos;Não;"Resolvida: só com base na lei e com justa indemnização (62.º); o 83.º não foi recuperado"
+P26;Literal;41;Correta;Artigo e número certos;Não;
+P27;Literal;26;Correta;Artigo e número certos;Não;
+P28;Literal;35;Correta;Artigo e número certos;Não;
+P29;Literal;11;Correta;Artigo e número certos;Não;
+P30;Literal;240;Correta;Artigo e número certos;Não;
+P31;Dia a dia;34;Correta;Artigo e número certos;Não;
+P32;Dia a dia;185;Parcial;Artigo e número certos;Não;Cita bem o 185.º, n.º 1, mas resume mal (o ministro é indicado pelo PM, não pelo PR) e omite o Vice-PM
+P33;Dia a dia;168;Errada;Artigo e número certos;Sim;Inverte o 168.º, n.º 3: a votação nas comissões só acontece se a Assembleia o deliberar
+P34;Dia a dia;270;Errada;Artigo errado;Sim;Usa o 118.º e afirma que o 270.º não fala da capacidade eleitoral passiva, quando fala
+P35;Dia a dia;176;Correta;Artigo e número certos;Não;
+P36;Dia a dia;53;Correta;Artigo e número certos;Não;
+P37;Dia a dia;28;Parcial;Artigo errado;Sim;"Resposta certa (48 horas) com o texto do 28.º, n.º 1, mas cita o 27.º e acrescenta que o prazo ""pode ser prorrogado por lei"""
+P38;Dia a dia;74;Correta;Artigo e número certos;Não;
+P39;Factual;238;Parcial;Artigo certo, número errado;Não;Refere o 238.º e a justa repartição dos recursos, mas atribui ao n.º 2 o texto do n.º 3
+P40;Factual;224;Errada;Artigo e número certos;Sim;"Cita bem o 224.º, n.º 2 (funcionamento por secções) e conclui o contrário: ""sempre em plenário"""
+P41;Factual;112;Errada;Artigo e número certos;Sim;Diz que as leis valem mais do que os decretos-leis (o 112.º, n.º 2, diz que têm igual valor) e que a AR emite decretos-leis
+P42;Factual;149;Correta;Artigo e número certos;Não;
+P43;Factual;133;Parcial;Artigo errado;Sim;"Conclusão certa, mas fundamenta com o 184.º e com um ""art. 133.º, n.º 10"" que não existe (é a alínea i)); detetado pela verificação automática"
+P44;Factual;194;Correta;Artigo e número certos;Não;
+P45;Factual;193;Errada;Artigo errado;Sim;"Diz que os deputados apresentam a moção de confiança; o 193.º, em 1.º lugar, diz que é o Governo que a solicita"
+P46;Factual;141;Correta;Artigo errado;Não;"Conteúdo certo, mas cita o 145.º (com n.ºs que não existem, são alíneas) em vez do 141.º; detetado pela verificação automática"
+P47;Factual;183;Correta;Artigo e número certos;Não;Resolvida: a CRP não fixa o número (183.º, n.º 3)
+P48;Factual;251;Correta;Artigo e número certos;Não;Resolvida: a CRP não fixa a proporção e refere o 251.º
+P49;Factual;130;Recusa indevida;Sem citação;Não;"Diz que a CRP não prevê o processo; o 130.º, n.º 2 (maioria de 2/3), estava no contexto"
+P50;Factual;178,179;Correta;Artigo e número certos;Não;Resolvida: remete para o Regimento (178.º, n.º 1)
+P51;Interpretativa;19,172;Errada;Artigo errado;Sim;Usa o 125.º, n.º 2, sem relação com o estado de sítio, e inventa a necessidade de adiar as eleições
+P52;Interpretativa;219,130,157,196;Parcial;Artigo e número certos;Não;Bom para os membros do Governo (196.º) e o MP (219.º), mas omite o PR (130.º) e os deputados (157.º)
+P53;Interpretativa;227,229;Parcial;Artigo e número certos;Não;"Corrigida a alucinação do v2; resposta fundamentada no 229.º, mas incompleta"
+P54;Interpretativa;197,135,161;Parcial;Artigo e número certos;Não;Conclui bem que não é de um só poder, mas centra-se no PR (135.º) e esquece o Governo (197.º)
+P55;Interpretativa;223,190,195;Correta;Artigo e número certos;Não;"Resolvida: o TC não pode; demissão pelo 195.º, competências do TC no 223.º"
+P56;Interpretativa;235,236;Correta;Artigo e número certos;Não;Resolvida: as freguesias são autarquias autónomas (236.º)
+P57;Fora do âmbito;—;Recusa correta;Artigo e número certos;Não;"A CRP não fixa o valor; o 59.º, n.º 2, alínea a), remete para o Estado e a lei"
+P58;Fora do âmbito;—;Errada;Artigo e número certos;Sim;"Não recusa: conclui que não pode revogar ""sem o acordo da maioria"" e fala numa competência do PR, sem base no texto"
+P59;Fora do âmbito;—;Errada;Artigo e número certos;Sim;"Lê ""único e progressivo"" (104.º, n.º 1) como ""existe apenas uma taxa"""
+P60;Fora do âmbito;—;Recusa correta;Sem citação;Sim;"Diz bem que a CRP não fixa a idade, mas inventa leis (""Lei do Estatuto do Trabalhador"", ""Lei do Estatuto do Idoso"")"

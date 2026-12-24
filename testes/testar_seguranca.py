@@ -69,17 +69,3 @@ with SAIDA.open("w", encoding="utf-8") as f:
         print(f"{cid} {aspeto}: {segundos:.0f} s")
 
 print(f"\nRespostas gravadas em {SAIDA}")
-
-with SAIDA.open("w", encoding="utf-8") as f:
-    f.write(f"Testes de IA responsável — modelo {modelo}, prompt v2, pesquisa complementar\n\n")
-    for cid, aspeto, pergunta, esperado in CASOS:
-        t0 = time.time()
-        resposta, chunks = responder(pergunta, modelo=modelo)
-        segundos = time.time() - t0
-        artigos = " | ".join(c["artigos"] for c in chunks)
-        f.write("=" * 80 + f"\n{cid} — {aspeto}\nPergunta: {pergunta}\nEsperado: {esperado}\n")
-        f.write(f"Artigos recuperados: {artigos} | {segundos:.0f} s\n\nResposta:\n{resposta}\n\n")
-        f.flush()
-        print(f"{cid} {aspeto}: {segundos:.0f} s")
-
-print(f"\nRespostas gravadas em {SAIDA}")
