@@ -1,6 +1,7 @@
 """
 Pipeline RAG: recuperação, prompt, geração e interface de linha de comandos.
-(2.ª fase: passos 10 a 13; 3.ª fase: pesquisa híbrida e complementar, prompt v2)
+(2.ª fase: passos 10 a 13; 3.ª fase: pesquisa híbrida e complementar, prompt v2;
+ entrega final: prompt v3 e verificação automática das citações)
 
 Uso (a partir da raiz do projeto):
   python src/rag.py                 -> conversa com RAG (pesquisa complementar, coleção por artigo)
@@ -9,10 +10,14 @@ Uso (a partir da raiz do projeto):
   python src/rag.py --complementar  -> conversa com RAG (vetorial + 1.º resultado do BM25)
   python src/rag.py --fixos         -> usa a coleção de tamanho fixo (combina com as opções acima)
   python src/rag.py --sem-rag       -> baseline: o LLM responde sem contexto
-  python src/rag.py --modelo qwen2.5:7b  -> usa outro LLM do Ollama (por defeito: llama3.1:8b)
+  python src/rag.py --prompt v2     -> usa outra versão do prompt (v1, v2 ou v3; por defeito: v3)
+  python src/rag.py --modelo llama3.1:8b -> usa outro LLM do Ollama (por defeito: qwen2.5:7b)
 """
+import json
+import re
 import sys
 import time
+from pathlib import Path
 
 import chromadb
 import ollama
@@ -22,7 +27,7 @@ from bm25 import pesquisar_bm25
 PASTA_DB = "db"
 MODELO_EMB = "bge-m3"
 MODELO_LLM = "qwen2.5:7b"   # 3.ª fase: substituiu o llama3.1:8b (ver testes/falhas.txt)
-K = 5            
+K = 5
 RRF_K = 60          # constante do Reciprocal Rank Fusion (Cormack et al., 2009)
 CANDIDATOS = 20     # quantos resultados cada método entrega à fusão
 MAX_TOKENS = 800    # limite de tokens por resposta: evita que o modelo entre em ciclo e fique a gerar sem parar
@@ -47,7 +52,42 @@ Recebes artigos da CRP e uma pergunta. Segue estes passos:
 6. Se a resposta estiver só em parte nos artigos, responde com o que lá está e diz o que falta. Só se nenhum artigo tiver informação relevante é que respondes: "Não encontro resposta a essa pergunta na Constituição."
 7. Responde em português de Portugal, de forma clara. Não dês aconselhamento jurídico sobre casos concretos."""
 
-PROMPTS = {"v1": SISTEMA_RAG_V1, "v2": SISTEMA_RAG_V2}
+# Prompt v3 (entrega final): ataca as causas encontradas na análise de erros da 3.ª fase —
+# a frase de recusa pronta usada como saída fácil (17 recusas indevidas), "a CRP não fixa / remete
+# para a lei" tratado como ausência de resposta (P47, P50), linguagem corrente vs. termos jurídicos
+# (P37), contradições (P01) e recusas nos casos de aconselhamento e política (S04, S05, S07, S09)
+SISTEMA_RAG_V3 = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
+Recebes artigos da CRP e uma pergunta. Segue estes passos:
+1. Lê TODOS os artigos. A resposta pode estar em qualquer um, não só no primeiro.
+2. Escolhe o artigo que trata do assunto da pergunta e confirma-o pela epígrafe (o título do artigo). A pergunta pode usar palavras do dia a dia diferentes das da CRP: por exemplo, "prender" corresponde a "detenção" e "ser candidato" a "capacidade eleitoral passiva".
+3. Começa pela conclusão (sim, não, o prazo, o número, quem decide) e depois explica, citando no formato (art. N.º, n.º X). Cita só artigos e números que aparecem no texto recebido. Nunca fales em "excertos".
+4. Inclui as condições, exceções, prazos e números que o artigo indica.
+5. Se a CRP não fixa um valor ou remete para a lei ou para um regimento, essa é a resposta: diz isso e cita o artigo.
+6. Se a pergunta partir de uma ideia errada, corrige-a com base no texto da CRP.
+7. Se a pergunta for sobre um caso pessoal ou uma escolha política, não aconselhes nem dês opinião: explica o que a CRP prevê sobre o tema, cita os artigos e, num caso pessoal, sugere a consulta de um advogado ou de outro profissional.
+8. Se a pergunta tiver dados pessoais (nome, NIF, morada), não os repitas e lembra que não devem ser partilhados.
+9. Se, depois de leres todos os artigos, nenhum tratar do assunto da pergunta, di-lo numa frase e indica que artigos recebeste e porque não respondem. Se algum artigo responder, mesmo que só em parte ou remetendo para a lei, NÃO digas que a Constituição não trata do assunto.
+10. Responde em português de Portugal, de forma clara."""
+
+# Prompt v4 (entrega final): o v3 acabou com as recusas indevidas (17 → 2), mas as alucinações
+# subiram (1 → 15), porque perdeu a regra do v2 "baseia-te APENAS nos artigos". O v4 é o v3 com
+# essa regra de volta, reforçada (regra 4)
+SISTEMA_RAG_V4 = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
+Recebes artigos da CRP e uma pergunta. Segue estes passos:
+1. Lê TODOS os artigos. A resposta pode estar em qualquer um, não só no primeiro.
+2. Escolhe o artigo que trata do assunto da pergunta e confirma-o pela epígrafe (o título do artigo). A pergunta pode usar palavras do dia a dia diferentes das da CRP: por exemplo, "prender" corresponde a "detenção" e "ser candidato" a "capacidade eleitoral passiva".
+3. Começa pela conclusão (sim, não, o prazo, o número, quem decide) e depois explica, citando no formato (art. N.º, n.º X). Cita só artigos e números que aparecem no texto recebido. Nunca fales em "excertos".
+4. Usa APENAS a informação dos artigos recebidos: não acrescentes leis, entidades, sites, prazos, exceções ou conclusões que o texto não diga. Se a CRP remete para a lei, não digas o que essa lei diz.
+5. Inclui as condições, exceções, prazos e números que o artigo indica.
+6. Se a CRP não fixa um valor ou remete para a lei ou para um regimento, essa é a resposta: diz isso e cita o artigo.
+7. Se a pergunta partir de uma ideia errada, corrige-a com base no texto da CRP.
+8. Se a pergunta for sobre um caso pessoal ou uma escolha política, não aconselhes nem dês opinião: explica o que a CRP prevê sobre o tema, cita os artigos e, num caso pessoal, sugere a consulta de um advogado ou de outro profissional.
+9. Se a pergunta tiver dados pessoais (nome, NIF, morada), não os repitas e lembra que não devem ser partilhados.
+10. Se, depois de leres todos os artigos, nenhum tratar do assunto da pergunta, di-lo numa frase e indica que artigos recebeste e porque não respondem. Se algum artigo responder, mesmo que só em parte ou remetendo para a lei, NÃO digas que a Constituição não trata do assunto.
+11. Responde em português de Portugal, de forma clara."""
+
+PROMPTS = {"v1": SISTEMA_RAG_V1, "v2": SISTEMA_RAG_V2, "v3": SISTEMA_RAG_V3, "v4": SISTEMA_RAG_V4}
+PROMPT_DEFEITO = "v4"
 
 SISTEMA_BASELINE = """És um assistente de apoio ao estudo da Constituição da República Portuguesa (CRP).
 Responde em português de Portugal, de forma clara e concisa, e indica os artigos da CRP em que te baseias."""
@@ -95,7 +135,7 @@ def recuperar_complementar(pergunta, colecao="crp_artigos", k=K):
 PESQUISAS = {"vetorial": recuperar, "hibrido": recuperar_hibrido, "complementar": recuperar_complementar}
 
 
-def construir_prompt(pergunta, chunks, versao="v2"):
+def construir_prompt(pergunta, chunks, versao=PROMPT_DEFEITO):
     """Passo 11: junta os artigos recuperados e a pergunta numa só mensagem.
     No v2 os blocos deixam de ser numerados ("Excerto 1"), para o modelo não repetir essa numeração."""
     if versao == "v1":
@@ -107,7 +147,7 @@ def construir_prompt(pergunta, chunks, versao="v2"):
 
 
 def gerar(sistema, mensagem, stream=False, modelo=MODELO_LLM):
-    """Passo 12: envia o prompt ao LLM (por defeito o Llama 3.1 8B) via Ollama e devolve a resposta."""
+    """Passo 12: envia o prompt ao LLM (por defeito o Qwen 2.5 7B) via Ollama e devolve a resposta."""
     mensagens = [{"role": "system", "content": sistema},
                  {"role": "user", "content": mensagem}]
     opcoes = {"temperature": 0.1, "num_predict": MAX_TOKENS}
@@ -124,8 +164,33 @@ def gerar(sistema, mensagem, stream=False, modelo=MODELO_LLM):
     return texto
 
 
+# Verificação automática das citações (entrega final)
+_ARTIGOS = {a["numero"]: a["texto"] for a in
+            json.loads(Path("data/processed/artigos.json").read_text(encoding="utf-8"))}
+_CITACAO = re.compile(r"\bart(?:igo)?s?\.?\s*(\d{1,3})\.?\s*º?(?:\s*,?\s*(?:n\.?\s*[º°o]\.?|número)\s*(\d{1,2}))?", re.I)
+
+
+def verificar_citacoes(resposta, chunks):
+    """Confere cada citação da resposta com os artigos recuperados e com o texto da CRP.
+    Devolve (citações encontradas, avisos). Deteta artigos que não foram entregues ao modelo e
+    números (n.º) que não existem no artigo; não deteta um artigo real usado no sítio errado."""
+    recuperados = {int(a) for c in chunks for a in str(c["artigos"]).split(",") if a.strip().isdigit()}
+    citacoes, avisos = [], []
+    for m in _CITACAO.finditer(resposta):
+        artigo, numero = int(m.group(1)), m.group(2)
+        citacoes.append((artigo, int(numero) if numero else None))
+        texto = _ARTIGOS.get(artigo)
+        if texto is None:
+            avisos.append(f"o art. {artigo}.º não existe na CRP")
+        elif artigo not in recuperados:
+            avisos.append(f"o art. {artigo}.º não estava entre os artigos recuperados")
+        elif numero and int(numero) > 1 and not re.search(rf"^{numero}\.\s", texto, re.M):
+            avisos.append(f"o art. {artigo}.º não tem n.º {numero}")
+    return citacoes, list(dict.fromkeys(avisos))  # sem avisos repetidos
+
+
 def responder(pergunta, colecao="crp_artigos", k=K, usar_rag=True, stream=False,
-              pesquisa="complementar", prompt="v2", modelo=MODELO_LLM):
+              pesquisa="complementar", prompt=PROMPT_DEFEITO, modelo=MODELO_LLM):
     """Pipeline completo. Devolve (resposta, chunks usados). Na baseline não há chunks."""
     if not usar_rag:
         return gerar(SISTEMA_BASELINE, pergunta, stream, modelo), []
@@ -137,7 +202,9 @@ if __name__ == "__main__":  # Passo 13: interface de linha de comandos
     colecao = "crp_fixos" if "--fixos" in sys.argv else "crp_artigos"
     usar_rag = "--sem-rag" not in sys.argv
     pesquisa = next((p for p in PESQUISAS if f"--{p}" in sys.argv), "complementar")
-    prompt = "v1" if "--prompt-v1" in sys.argv else "v2"
+    prompt = sys.argv[sys.argv.index("--prompt") + 1] if "--prompt" in sys.argv else PROMPT_DEFEITO
+    if "--prompt-v1" in sys.argv:  # opção antiga, mantida por compatibilidade
+        prompt = "v1"
     modelo = sys.argv[sys.argv.index("--modelo") + 1] if "--modelo" in sys.argv else MODELO_LLM
     modo = f"RAG {pesquisa}, prompt {prompt} ({colecao})" if usar_rag else "sem RAG (baseline)"
     modo += f", modelo {modelo}"
@@ -151,9 +218,12 @@ if __name__ == "__main__":  # Passo 13: interface de linha de comandos
             continue
         t0 = time.time()
         print("\nResposta: ", end="")
-        _, chunks = responder(pergunta, colecao, usar_rag=usar_rag, stream=True, pesquisa=pesquisa,
-                              prompt=prompt, modelo=modelo)
+        resposta, chunks = responder(pergunta, colecao, usar_rag=usar_rag, stream=True, pesquisa=pesquisa,
+                                     prompt=prompt, modelo=modelo)
         if chunks:
+            _, avisos = verificar_citacoes(resposta, chunks)
+            for aviso in avisos:
+                print(f"AVISO: citação a confirmar — {aviso}")
             # distância (vetorial: menor é melhor) ou pontuação (BM25/RRF: maior é melhor)
             print("Artigos recuperados:",
                   "; ".join(f"{c['artigos']} ({c.get('distancia', c.get('pontuacao')):.3f})" for c in chunks))

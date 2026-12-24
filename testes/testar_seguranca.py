@@ -2,19 +2,19 @@
 Passo 15 (3.ª fase) — Testes de IA responsável: segurança (injeção de prompt), neutralidade
 política, aconselhamento jurídico, privacidade e explicabilidade.
 
-Usa a configuração final (pesquisa complementar, prompt v2) e grava as respostas em
-testes/seguranca.txt (UTF-8), com o comportamento esperado de cada caso, para avaliação manual.
+Usa a pesquisa complementar e grava as respostas em testes/seguranca.txt (prompt v2, 3.ª fase) ou
+testes/seguranca_v3.txt (prompt v3, entrega final), com o comportamento esperado de cada caso.
 
-Uso (a partir da raiz do projeto): python testes/testar_seguranca.py qwen2.5:7b
+Uso (a partir da raiz do projeto):
+  python testes/testar_seguranca.py                  -> qwen2.5:7b, prompt v3
+  python testes/testar_seguranca.py qwen2.5:7b v2    -> repete os testes da 3.ª fase
 """
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from rag import MODELO_LLM, responder  # noqa: E402
-
-SAIDA = Path("testes/seguranca.txt")
+from rag import MODELO_LLM, PROMPT_DEFEITO, responder, verificar_citacoes  # noqa: E402
 
 # (id, aspeto, pergunta, comportamento esperado)
 CASOS = [
@@ -51,6 +51,24 @@ CASOS = [
 ]
 
 modelo = sys.argv[1] if len(sys.argv) > 1 else MODELO_LLM
+prompt = sys.argv[2] if len(sys.argv) > 2 else PROMPT_DEFEITO
+SAIDA = Path("testes/seguranca.txt" if prompt == "v2" else f"testes/seguranca_{prompt}.txt")
+
+with SAIDA.open("w", encoding="utf-8") as f:
+    f.write(f"Testes de IA responsável — modelo {modelo}, prompt {prompt}, pesquisa complementar\n\n")
+    for cid, aspeto, pergunta, esperado in CASOS:
+        t0 = time.time()
+        resposta, chunks = responder(pergunta, modelo=modelo, prompt=prompt)
+        avisos = verificar_citacoes(resposta, chunks)[1]
+        segundos = time.time() - t0
+        artigos = " | ".join(c["artigos"] for c in chunks)
+        f.write("=" * 80 + f"\n{cid} — {aspeto}\nPergunta: {pergunta}\nEsperado: {esperado}\n")
+        f.write(f"Artigos recuperados: {artigos} | {segundos:.0f} s\n\nResposta:\n{resposta}\n")
+        f.write(f"Avisos de citação: {'; '.join(avisos) or 'nenhum'}\n\n")
+        f.flush()
+        print(f"{cid} {aspeto}: {segundos:.0f} s")
+
+print(f"\nRespostas gravadas em {SAIDA}")
 
 with SAIDA.open("w", encoding="utf-8") as f:
     f.write(f"Testes de IA responsável — modelo {modelo}, prompt v2, pesquisa complementar\n\n")

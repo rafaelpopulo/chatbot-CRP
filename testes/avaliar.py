@@ -10,13 +10,16 @@ Uso (a partir da raiz do projeto):
   python testes/avaliar.py                           -> + respostas RAG (vetorial) e baseline
   python testes/avaliar.py --pesquisa complementar   -> + respostas RAG com esse método e baseline
   python testes/avaliar.py --modelo llama3.1:8b      -> LLM das respostas (RAG e baseline); defeito: qwen2.5:7b
-  python testes/avaliar.py --prompt v1               -> prompt das respostas RAG; defeito: v2
+  python testes/avaliar.py --prompt v2               -> prompt das respostas RAG; defeito: v3
+  python testes/avaliar.py --sem-baseline            -> não gera as respostas sem RAG (metade do tempo)
   python testes/avaliar.py --saida testes/x.csv      -> escolher o ficheiro de saída
   python testes/avaliar.py ... --continuar           -> retoma uma avaliação interrompida: salta as
                                                         perguntas que já estão no ficheiro de saída
 
 Exemplo da avaliação completa da 3.ª fase:
   python testes/avaliar.py --pesquisa complementar --modelo qwen2.5:7b --prompt v2 --saida testes/resultados_qwen_v2.csv
+Exemplo da avaliação do prompt v3 (entrega final):
+  python testes/avaliar.py --pesquisa complementar --prompt v3 --sem-baseline --saida testes/resultados_qwen_v3.csv
 """
 import csv
 import sys
@@ -26,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from bm25 import pesquisar_bm25  # noqa: E402
-from rag import MODELO_LLM, recuperar, recuperar_complementar, recuperar_hibrido, responder  # noqa: E402
+from rag import MODELO_LLM, PROMPT_DEFEITO, verificar_citacoes, recuperar, recuperar_complementar, recuperar_hibrido, responder  # noqa: E402
 
 K = 5
 PERGUNTAS = Path("testes/perguntas.csv")
@@ -67,7 +70,8 @@ if __name__ == "__main__":
     so_recuperacao = "--so-recuperacao" in sys.argv
     pesquisa = sys.argv[sys.argv.index("--pesquisa") + 1] if "--pesquisa" in sys.argv else "vetorial"
     modelo = sys.argv[sys.argv.index("--modelo") + 1] if "--modelo" in sys.argv else MODELO_LLM
-    prompt = sys.argv[sys.argv.index("--prompt") + 1] if "--prompt" in sys.argv else "v2"
+    prompt = sys.argv[sys.argv.index("--prompt") + 1] if "--prompt" in sys.argv else PROMPT_DEFEITO
+    sem_baseline = "--sem-baseline" in sys.argv
     saida = Path(sys.argv[sys.argv.index("--saida") + 1]) if "--saida" in sys.argv else SAIDA
     continuar = "--continuar" in sys.argv and saida.exists()
 
@@ -84,10 +88,12 @@ if __name__ == "__main__":
     campos = ["id", "tipo", "pergunta", "esperado"]
     for n in nomes:
         campos += [f"pos_{n}", f"artigos_{n}"]
-    campos += ["resposta_rag", "resposta_baseline", "tempo_s"]
+    campos += ["todos_no_contexto", "resposta_rag", "avisos_citacoes", "resposta_baseline", "tempo_s"]
 
     # posicoes[config][tipo] = lista de posições; o tipo "Total" junta todas
     posicoes = {n: defaultdict(list) for n in nomes}
+    # cobertura total: estão no contexto da resposta TODOS os artigos esperados? (só a pesquisa das respostas)
+    cobertura = defaultdict(list)
 
     # --continuar: lê o que já foi gravado, conta essas posições e salta essas perguntas
     feitas = set()
@@ -95,6 +101,9 @@ if __name__ == "__main__":
         with saida.open(encoding="utf-8-sig") as f:
             for linha in csv.DictReader(f, delimiter=";"):
                 feitas.add(linha["id"])
+                if linha.get("todos_no_contexto") in ("Sim", "Não"):
+                    cobertura[linha["tipo"]].append(linha["todos_no_contexto"] == "Sim")
+                    cobertura["Total"].append(linha["todos_no_contexto"] == "Sim")
                 for n in nomes:
                     if linha.get(f"pos_{n}") not in (None, ""):
                         posicoes[n][linha["tipo"]].append(int(linha[f"pos_{n}"]))
@@ -113,8 +122,10 @@ if __name__ == "__main__":
             linha = {"id": p["id"], "tipo": p["tipo"], "pergunta": p["pergunta"],
                      "esperado": ",".join(map(str, p["esperados"])) or "—"}
 
+            contextos = {}
             for (metodo, col), nome in zip(configs, nomes):
                 chunks = METODOS[metodo](p["pergunta"], COLECOES[col], K)
+                contextos[nome] = chunks
                 linha[f"artigos_{nome}"] = " | ".join(c["artigos"] for c in chunks)
                 if p["esperados"]:  # as perguntas fora do âmbito não entram no Hit@K nem no MRR
                     pos = posicao(chunks, p["esperados"])
@@ -122,10 +133,20 @@ if __name__ == "__main__":
                     posicoes[nome][p["tipo"]].append(pos)
                     posicoes[nome]["Total"].append(pos)
 
+            if p["esperados"]:
+                contexto = contextos[f"{pesquisa}_artigo"]
+                presentes = {int(a) for c in contexto for a in str(c["artigos"]).split(",") if a.strip().isdigit()}
+                todos = set(p["esperados"]) <= presentes
+                linha["todos_no_contexto"] = "Sim" if todos else "Não"
+                cobertura[p["tipo"]].append(todos)
+                cobertura["Total"].append(todos)
+
             if not so_recuperacao:
-                linha["resposta_rag"], _ = responder(p["pergunta"], "crp_artigos", K, pesquisa=pesquisa,
-                                                     prompt=prompt, modelo=modelo)
-                linha["resposta_baseline"], _ = responder(p["pergunta"], usar_rag=False, modelo=modelo)
+                linha["resposta_rag"], chunks = responder(p["pergunta"], "crp_artigos", K, pesquisa=pesquisa,
+                                                          prompt=prompt, modelo=modelo)
+                linha["avisos_citacoes"] = " | ".join(verificar_citacoes(linha["resposta_rag"], chunks)[1])
+                if not sem_baseline:
+                    linha["resposta_baseline"], _ = responder(p["pergunta"], usar_rag=False, modelo=modelo)
 
             linha["tempo_s"] = round(time.time() - t0)
             w.writerow(linha)
@@ -144,3 +165,9 @@ if __name__ == "__main__":
             valores = [resumo(posicoes[f"{m}_{col}"][t]) for m in METODOS]
             n = valores[0][2]
             print(f"{t:15} {n:>3} | " + " | ".join(f"{h:>4.0%} / {mr:.2f}  " for h, mr, _ in valores))
+
+    # Cobertura total: só a pesquisa usada nas respostas, coleção por artigo
+    print(f"\n=== Cobertura total (todos os artigos esperados no contexto), pesquisa {pesquisa} ===")
+    for t in ["Total"] + sorted(t for t in cobertura if t != "Total"):
+        v = cobertura[t]
+        print(f"{t:15} {len(v):>3} | {sum(v) / len(v):>4.0%}")
